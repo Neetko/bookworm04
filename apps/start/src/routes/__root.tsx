@@ -95,7 +95,7 @@ function Document({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="en" data-theme="dark" suppressHydrationWarning>
       <head>
-        <ScriptOnce children="try{if(localStorage.getItem('bookworm-theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}" />
+        <ScriptOnce>{"try{if(localStorage.getItem('bookworm-theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}"}</ScriptOnce>
         <HeadContent />
       </head>
       <body>
