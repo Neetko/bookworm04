@@ -29,9 +29,9 @@ import { Route as ApiNotificationsRouteImport } from './routes/api.notifications
 import { Route as ApiProfileRouteImport } from './routes/api.profile'
 import { Route as ApiSecurityCheckRouteImport } from './routes/api.security-check'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
-import { Route as DiaryIdRouteImport } from './routes/diary.$id'
+import { Route as DiaryIdRouteImport } from './routes/diary_.$id'
 import { Route as MessagesIdRouteImport } from './routes/messages_.$id'
-import { Route as ProfileEditListsRouteImport } from './routes/profile.edit-lists'
+import { Route as ProfileEditListsRouteImport } from './routes/profile_.edit-lists'
 import { Route as TitlesIdRouteImport } from './routes/titles.$id'
 import { Route as UsersUsernameRouteImport } from './routes/users.$username'
 import { Route as ApiAuthGoogleRouteImport } from './routes/api.auth.google'
@@ -164,9 +164,9 @@ const AuthCallbackRoute = AuthCallbackRouteImport.update({
   getParentRoute: () => AuthRoute,
 } as any)
 const DiaryIdRoute = DiaryIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
-  getParentRoute: () => DiaryRoute,
+  id: '/diary_/$id',
+  path: '/diary/$id',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const MessagesIdRoute = MessagesIdRouteImport.update({
   id: '/messages_/$id',
@@ -174,9 +174,9 @@ const MessagesIdRoute = MessagesIdRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProfileEditListsRoute = ProfileEditListsRouteImport.update({
-  id: '/edit-lists',
-  path: '/edit-lists',
-  getParentRoute: () => ProfileRoute,
+  id: '/profile_/edit-lists',
+  path: '/profile/edit-lists',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const TitlesIdRoute = TitlesIdRouteImport.update({
   id: '/titles/$id',
@@ -341,11 +341,11 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/auth': typeof AuthRouteWithChildren
   '/community': typeof CommunityRoute
-  '/diary': typeof DiaryRouteWithChildren
+  '/diary': typeof DiaryRoute
   '/messages': typeof MessagesRoute
   '/notifications': typeof NotificationsRoute
   '/onboarding': typeof OnboardingRoute
-  '/profile': typeof ProfileRouteWithChildren
+  '/profile': typeof ProfileRoute
   '/search-titles': typeof SearchTitlesRoute
   '/track-reading': typeof TrackReadingRoute
   '/admin/moderators': typeof AdminModeratorsRoute
@@ -396,11 +396,11 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/auth': typeof AuthRouteWithChildren
   '/community': typeof CommunityRoute
-  '/diary': typeof DiaryRouteWithChildren
+  '/diary': typeof DiaryRoute
   '/messages': typeof MessagesRoute
   '/notifications': typeof NotificationsRoute
   '/onboarding': typeof OnboardingRoute
-  '/profile': typeof ProfileRouteWithChildren
+  '/profile': typeof ProfileRoute
   '/search-titles': typeof SearchTitlesRoute
   '/track-reading': typeof TrackReadingRoute
   '/admin/moderators': typeof AdminModeratorsRoute
@@ -452,11 +452,11 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/auth': typeof AuthRouteWithChildren
   '/community': typeof CommunityRoute
-  '/diary': typeof DiaryRouteWithChildren
+  '/diary': typeof DiaryRoute
   '/messages': typeof MessagesRoute
   '/notifications': typeof NotificationsRoute
   '/onboarding': typeof OnboardingRoute
-  '/profile': typeof ProfileRouteWithChildren
+  '/profile': typeof ProfileRoute
   '/search-titles': typeof SearchTitlesRoute
   '/track-reading': typeof TrackReadingRoute
   '/admin/moderators': typeof AdminModeratorsRoute
@@ -468,9 +468,9 @@ export interface FileRoutesById {
   '/api/profile': typeof ApiProfileRouteWithChildren
   '/api/security-check': typeof ApiSecurityCheckRoute
   '/auth/callback': typeof AuthCallbackRoute
-  '/diary/$id': typeof DiaryIdRoute
+  '/diary_/$id': typeof DiaryIdRoute
   '/messages_/$id': typeof MessagesIdRoute
-  '/profile/edit-lists': typeof ProfileEditListsRoute
+  '/profile_/edit-lists': typeof ProfileEditListsRoute
   '/titles/$id': typeof TitlesIdRoute
   '/users/$username': typeof UsersUsernameRoute
   '/api/auth/google': typeof ApiAuthGoogleRoute
@@ -635,9 +635,9 @@ export interface FileRouteTypes {
     | '/api/profile'
     | '/api/security-check'
     | '/auth/callback'
-    | '/diary/$id'
+    | '/diary_/$id'
     | '/messages_/$id'
-    | '/profile/edit-lists'
+    | '/profile_/edit-lists'
     | '/titles/$id'
     | '/users/$username'
     | '/api/auth/google'
@@ -675,11 +675,11 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   AuthRoute: typeof AuthRouteWithChildren
   CommunityRoute: typeof CommunityRoute
-  DiaryRoute: typeof DiaryRouteWithChildren
+  DiaryRoute: typeof DiaryRoute
   MessagesRoute: typeof MessagesRoute
   NotificationsRoute: typeof NotificationsRoute
   OnboardingRoute: typeof OnboardingRoute
-  ProfileRoute: typeof ProfileRouteWithChildren
+  ProfileRoute: typeof ProfileRoute
   SearchTitlesRoute: typeof SearchTitlesRoute
   TrackReadingRoute: typeof TrackReadingRoute
   AdminModeratorsRoute: typeof AdminModeratorsRoute
@@ -690,7 +690,9 @@ export interface RootRouteChildren {
   ApiNotificationsRoute: typeof ApiNotificationsRouteWithChildren
   ApiProfileRoute: typeof ApiProfileRouteWithChildren
   ApiSecurityCheckRoute: typeof ApiSecurityCheckRoute
+  DiaryIdRoute: typeof DiaryIdRoute
   MessagesIdRoute: typeof MessagesIdRoute
+  ProfileEditListsRoute: typeof ProfileEditListsRoute
   TitlesIdRoute: typeof TitlesIdRoute
   UsersUsernameRoute: typeof UsersUsernameRoute
   ApiAuthGoogleRoute: typeof ApiAuthGoogleRoute
@@ -855,12 +857,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthCallbackRouteImport
       parentRoute: typeof AuthRoute
     }
-    '/diary/$id': {
-      id: '/diary/$id'
-      path: '/$id'
+    '/diary_/$id': {
+      id: '/diary_/$id'
+      path: '/diary/$id'
       fullPath: '/diary/$id'
       preLoaderRoute: typeof DiaryIdRouteImport
-      parentRoute: typeof DiaryRoute
+      parentRoute: typeof rootRouteImport
     }
     '/messages_/$id': {
       id: '/messages_/$id'
@@ -869,12 +871,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MessagesIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/profile/edit-lists': {
-      id: '/profile/edit-lists'
-      path: '/edit-lists'
+    '/profile_/edit-lists': {
+      id: '/profile_/edit-lists'
+      path: '/profile/edit-lists'
       fullPath: '/profile/edit-lists'
       preLoaderRoute: typeof ProfileEditListsRouteImport
-      parentRoute: typeof ProfileRoute
+      parentRoute: typeof rootRouteImport
     }
     '/titles/$id': {
       id: '/titles/$id'
@@ -1099,27 +1101,6 @@ const AuthRouteChildren: AuthRouteChildren = {
 
 const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
 
-interface DiaryRouteChildren {
-  DiaryIdRoute: typeof DiaryIdRoute
-}
-
-const DiaryRouteChildren: DiaryRouteChildren = {
-  DiaryIdRoute: DiaryIdRoute,
-}
-
-const DiaryRouteWithChildren = DiaryRoute._addFileChildren(DiaryRouteChildren)
-
-interface ProfileRouteChildren {
-  ProfileEditListsRoute: typeof ProfileEditListsRoute
-}
-
-const ProfileRouteChildren: ProfileRouteChildren = {
-  ProfileEditListsRoute: ProfileEditListsRoute,
-}
-
-const ProfileRouteWithChildren =
-  ProfileRoute._addFileChildren(ProfileRouteChildren)
-
 interface ApiClubsIdWorksRouteChildren {
   ApiClubsIdWorksWorkIdLikeRoute: typeof ApiClubsIdWorksWorkIdLikeRoute
 }
@@ -1204,11 +1185,11 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   AuthRoute: AuthRouteWithChildren,
   CommunityRoute: CommunityRoute,
-  DiaryRoute: DiaryRouteWithChildren,
+  DiaryRoute: DiaryRoute,
   MessagesRoute: MessagesRoute,
   NotificationsRoute: NotificationsRoute,
   OnboardingRoute: OnboardingRoute,
-  ProfileRoute: ProfileRouteWithChildren,
+  ProfileRoute: ProfileRoute,
   SearchTitlesRoute: SearchTitlesRoute,
   TrackReadingRoute: TrackReadingRoute,
   AdminModeratorsRoute: AdminModeratorsRoute,
@@ -1219,7 +1200,9 @@ const rootRouteChildren: RootRouteChildren = {
   ApiNotificationsRoute: ApiNotificationsRouteWithChildren,
   ApiProfileRoute: ApiProfileRouteWithChildren,
   ApiSecurityCheckRoute: ApiSecurityCheckRoute,
+  DiaryIdRoute: DiaryIdRoute,
   MessagesIdRoute: MessagesIdRoute,
+  ProfileEditListsRoute: ProfileEditListsRoute,
   TitlesIdRoute: TitlesIdRoute,
   UsersUsernameRoute: UsersUsernameRoute,
   ApiAuthGoogleRoute: ApiAuthGoogleRoute,

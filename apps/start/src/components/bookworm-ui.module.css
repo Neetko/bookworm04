@@ -1,0 +1,80 @@
+.button {
+  display: inline-flex;
+  min-height: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  padding: 0.5rem 1rem;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font: 600 0.875rem/1.25 var(--font-display);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.button:hover:not(:disabled) { background: color-mix(in srgb, var(--primary) 90%, var(--background)); }
+.button { letter-spacing: 0.08em; }
+.button:disabled { cursor: not-allowed; opacity: 0.5; }
+.outline { background: var(--background); border-color: var(--input); color: var(--foreground); }
+.outline:hover:not(:disabled) { background: var(--accent); color: var(--accent-foreground); }
+.danger { background: var(--destructive); color: var(--destructive-foreground); }
+.danger:hover:not(:disabled) { background: color-mix(in srgb, var(--destructive) 90%, var(--background)); }
+.field, .fields :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"]), select, textarea) {
+  min-height: 2.5rem;
+  width: 100%;
+  border: 1px solid var(--input);
+  border-radius: var(--radius);
+  background: var(--background);
+  color: var(--foreground);
+  padding: 0.5rem 0.75rem;
+  font: 400 1rem/1.4 var(--font-display);
+}
+.field::placeholder, .fields :is(input, textarea)::placeholder { color: var(--muted-foreground); }
+.field { letter-spacing: 0.08em; }
+.field:focus-visible, .fields :is(input, select, textarea):focus-visible { outline-color: var(--ring); outline-offset: 2px; }
+.fields :is(input[type="checkbox"], input[type="radio"], input[type="range"]) { accent-color: var(--primary); }
+.iconField { position: relative; display: block; min-width: 0; }
+.iconField svg { position: absolute; inset: 50% auto auto 0.75rem; translate: 0 -50%; pointer-events: none; color: var(--muted-foreground); }
+.iconField .field { padding-inline-start: 2.5rem; }
+.genreOptions { display: flex; flex-wrap: wrap; gap: 0.5rem; border: 0; padding: 0; margin: 0; min-width: 0; }
+.genreOptions legend { margin-bottom: 0.5rem; padding: 0; font-size: 0.875rem; }
+.genreOptions:disabled { opacity: 0.5; }
+.genre { position: relative; display: inline-flex; cursor: pointer; }
+.genre > input, .visuallyHidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.genre > span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.75rem;
+  border: 1px solid var(--input);
+  border-radius: 0.75rem;
+  padding: 0.25rem 0.75rem;
+  background: var(--background);
+  color: var(--foreground);
+  font: 600 0.75rem/1.25 var(--font-display);
+  letter-spacing: 0.125em;
+  white-space: nowrap;
+}
+.genre:hover > span { border-color: var(--genre-color); background: color-mix(in srgb, var(--genre-color) 45%, var(--background)); }
+.genre > input:checked + span { border-color: var(--genre-color); background: color-mix(in srgb, var(--genre-color) 65%, var(--background)); }
+.genre > input:focus-visible + span { outline: 2px solid var(--ring); outline-offset: 2px; }
+.genre > input:disabled + span { cursor: not-allowed; }
+.genreDots { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+.genreDot { width: 0.625rem; height: 0.625rem; border-radius: 50%; background: color-mix(in srgb, var(--genre-color) 65%, var(--card)); }
+.footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; }
+.form { display: grid; gap: 1rem; }
+.form label { display: grid; gap: 0.5rem; }
+.error { margin: 0; padding: 0.75rem; border: 1px solid color-mix(in srgb, var(--destructive) 50%, var(--border)); border-radius: var(--radius); background: color-mix(in srgb, var(--destructive) 8%, var(--background)); font: 400 0.875rem/1.5 var(--font-ui); }
+.progressFields { display: grid; min-width: 0; gap: 0.75rem; margin: 0; padding: 0; border: 0; }
+.progressFields legend { padding: 0; margin-bottom: 0.5rem; font-size: 0.875rem; }
+.progressActions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.progressActions .button { min-height: 2rem; padding: 0.25rem 0.75rem; }
+.progressNumbers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+.progressFields label { display: block; font-size: 0.875rem; }
+.progressFields .field { margin-top: 0.375rem; }
+.progressValue { float: right; color: var(--primary); font: 600 0.75rem var(--font-ui); font-variant-numeric: tabular-nums; }
+.slider { display: block; width: 100%; margin: 0.5rem 0 0; accent-color: var(--primary); }
+@media (max-width: 39.99rem) {
+  .footer .button { min-width: 6rem; }
+}

@@ -9,12 +9,12 @@
   max-width: 1280px;
   box-sizing: border-box;
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 32px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  font: 600 14px Raleway, Arial, sans-serif;
+  font: 600 0.875rem var(--font-ui);
 }
 
 .nav { min-height: 64px; }
@@ -24,15 +24,19 @@
   gap: 8px;
   color: var(--bw-text);
   text-decoration: none;
-  font: 24px "IM Fell English SC", Georgia, serif;
+  font: 700 1.5rem var(--font-display);
+  letter-spacing: 0.05em;
 }
 .brand svg { flex-shrink: 0; color: var(--bw-primary); }
+.guestActions { display: flex; gap: 0.5rem; }
+.authSwitch { margin: 0; color: var(--muted-foreground); font: 400 0.875rem/1.5 var(--font-ui); }
+.authSwitch button { padding: 0; border: 0; background: transparent; color: var(--primary); text-decoration: underline; cursor: pointer; }
 .actions, .links { display: flex; align-items: center; gap: 16px; }
 .links a, .footer a { color: var(--bw-muted); text-decoration: none; }
 .links a:hover, .links a[data-status="active"], .footer a:hover { color: var(--bw-text); }
 
 .disclosure { position: relative; }
-.disclosure > summary, .signIn {
+.disclosure > summary {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -44,9 +48,8 @@
   cursor: pointer;
   list-style: none;
 }
-.signIn { border: 1px solid var(--bw-border); }
 .disclosure > summary::-webkit-details-marker { display: none; }
-.disclosure > summary:hover, .signIn:hover { background: var(--bw-card); }
+.disclosure > summary:hover { background: var(--accent); }
 .name { max-width: 140px; overflow: hidden; text-overflow: ellipsis; }
 .avatar {
   position: relative;
@@ -80,9 +83,9 @@
   width: 208px;
   padding: 4px;
   border: 1px solid var(--bw-border);
-  border-radius: 6px;
+  border-radius: var(--radius);
   background: var(--bw-popover);
-  box-shadow: 0 8px 24px #0004;
+  box-shadow: var(--surface-shadow);
 }
 .dropdown a, .dropdown button {
   display: flex;
@@ -100,8 +103,9 @@
   text-align: left;
   cursor: pointer;
 }
-.dropdown a:hover, .dropdown button:hover { background: var(--bw-card); }
+.dropdown a:hover, .dropdown button:hover { background: var(--accent); color: var(--accent-foreground); }
 .dropdown form { border-top: 1px solid var(--bw-border); }
+.mobileAuth { border-top: 1px solid var(--bw-border); }
 .mobile { display: none; }
 
 .skip {
@@ -117,16 +121,15 @@
 .skip:focus { transform: translateY(0); }
 .footer { padding-block: 20px; color: var(--bw-muted); }
 
-@media (max-width: 800px) {
+@media (max-width: 63.99rem) {
   .nav, .footer { padding-inline: 16px; }
   .actions { gap: 4px; }
-  .links { display: none; }
+  .links, .guestActions { display: none; }
   .mobile { display: block; }
 }
 
 @media (max-width: 480px) {
-  .brand { font-size: 19px; gap: 5px; }
-  .brand svg { width: 24px; }
+  .brand { font-size: 1.25rem; }
   .name { display: none; }
-  .disclosure > summary, .signIn { padding-inline: 7px; }
+  .disclosure > summary { padding-inline: 7px; }
 }

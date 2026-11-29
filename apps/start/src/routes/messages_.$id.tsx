@@ -1,6 +1,8 @@
 import { useQueryClient } from "@tanstack/react-query"
 import { createFileRoute, Link, notFound, redirect, useNavigate } from "@tanstack/react-router"
 import { useEffect, useState, type FormEvent } from "react"
+import { Dialog } from "../components/dialog"
+import ui from "../components/bookworm-ui.module.css"
 import { formatDateTime } from "../features/date-format"
 import { messageDetailQuery } from "../features/messages/queries"
 import { NOTIFICATION_COUNTS_CHANGED_EVENT } from "../features/notifications/events"
@@ -36,6 +38,7 @@ function MessageDetailPage() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [busy, setBusy] = useState(false)
+  const [deleting, setDeleting] = useState(false)
   const [feedback, setFeedback] = useState("")
   useEffect(() => {
     if (message.type !== "inbox" || message.read) return
@@ -49,14 +52,20 @@ function MessageDetailPage() {
   }, [id, message.read, message.type, queryClient])
 
   async function remove() {
-    if (!window.confirm("Delete this message?")) return
     setBusy(true); setFeedback("")
-    const response = await fetch(`/api/messages/${encodeURIComponent(id)}`, { method: "DELETE" })
-    const body = await response.json().catch(() => null) as { error?: string } | null
-    if (!response.ok) { setBusy(false); setFeedback(body?.error ?? "Could not delete message"); return }
-    window.dispatchEvent(new Event(NOTIFICATION_COUNTS_CHANGED_EVENT))
-    await queryClient.invalidateQueries({ queryKey: ["messages"] })
-    await navigate({ to: "/messages", search: { folder, page } })
+    try {
+      const response = await fetch(`/api/messages/${encodeURIComponent(id)}`, { method: "DELETE" })
+      const body = await response.json().catch(() => null) as { error?: string } | null
+      if (!response.ok) throw new Error(body?.error ?? "Could not delete message")
+      setDeleting(false)
+      window.dispatchEvent(new Event(NOTIFICATION_COUNTS_CHANGED_EVENT))
+      await queryClient.invalidateQueries({ queryKey: ["messages"] })
+      await navigate({ to: "/messages", search: { folder, page } })
+    } catch (error) {
+      setFeedback(error instanceof Error ? error.message : "Could not delete message")
+    } finally {
+      setBusy(false)
+    }
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -77,9 +86,17 @@ function MessageDetailPage() {
   return <main className={styles.shell}>
     <Link to="/messages" search={{ folder, page }}>← Back to messages</Link>
     <article className={styles.detail}><header><p className={styles.eyebrow}>{message.type === "inbox" ? "From" : "To"} {recipient}</p><h1>{message.subject}</h1><time dateTime={message.date}>{formatDateTime(message.date)}</time></header>
-      <div className={styles.content} dangerouslySetInnerHTML={{ __html: message.body }} /><div className={styles.detailActions}><button type="button" disabled={busy} onClick={() => void remove()}>Delete</button></div>
+      <div className={styles.content} dangerouslySetInnerHTML={{ __html: message.body }} />
+      <div className={styles.detailActions}><button type="button" disabled={busy} onClick={() => { setFeedback(""); setDeleting(true) }}>Delete</button></div>
+      <Dialog open={deleting} onDismiss={() => setDeleting(false)} title="Delete message?" description={`Remove “${message.subject}” from your messages.`} pending={busy} alert>
+        {feedback && <p className={ui.error} role="alert">{feedback}</p>}
+        <div className={ui.footer}>
+          <button type="button" className={`${ui.button} ${ui.outline}`} disabled={busy} onClick={() => setDeleting(false)}>Cancel</button>
+          <button type="button" className={`${ui.button} ${ui.danger}`} disabled={busy} onClick={() => void remove()}>{busy ? "Deleting…" : "Delete message"}</button>
+        </div>
+      </Dialog>
       <form className={styles.detailForm} onSubmit={submit}><h2>{message.type === "draft" ? "Edit draft" : "Reply"}</h2><label>Recipient<input name="recipient" defaultValue={recipient} maxLength={100} /></label><label>Subject<input name="title" defaultValue={message.type === "draft" ? message.subject : `Re: ${message.subject}`} maxLength={200} required /></label><label>Message<textarea name="body" defaultValue={message.type === "draft" ? plainText(message.body) : ""} maxLength={10_000} rows={7} required /></label><div className={styles.composeActions}><button name="status" value="sent" disabled={busy}>{busy ? "Saving…" : "Send"}</button>{message.type === "draft" && <button name="status" value="draft" disabled={busy}>Save draft</button>}</div></form>
-      {feedback && <p className={styles.feedback} role="status">{feedback}</p>}
+      {!deleting && feedback && <p className={styles.feedback} role="status">{feedback}</p>}
     </article>
   </main>
 }

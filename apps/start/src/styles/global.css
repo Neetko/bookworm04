@@ -43,9 +43,15 @@
   --bw-border: var(--border);
   --bw-tint: var(--muted);
   --bw-input: var(--input);
+  --font-display: "IM Fell English SC", Georgia, serif;
+  --font-ui: "Raleway", ui-sans-serif, system-ui, sans-serif;
+  --radius: 0.3rem;
+  --card-radius: 0.5rem;
+  --surface-shadow: 0 6px 12px rgb(0 0 0 / 0.4);
 }
 :root[data-theme="light"] {
   color-scheme: light;
+  --surface-shadow: 0 4px 10px rgb(47 27 15 / 0.15);
   --background: oklch(0.9800 0.0155 86.4240);
   --foreground: oklch(0.2454 0.0381 51.1443);
   --card: oklch(0.9396 0.0317 78.1605);
@@ -81,7 +87,19 @@
   --sidebar-ring: oklch(0.9396 0.0317 78.1605);
 }
 :root[data-theme="dark"] { color-scheme: dark; }
-body { margin: 0; background: var(--bw-background); color: var(--bw-text); }
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--bw-background); color: var(--bw-text); font-family: var(--font-display); }
+input, textarea, select, button { font: inherit; }
+img { vertical-align: middle; }
+a { color: var(--primary); text-underline-offset: 0.2em; }
+#main-content { min-height: calc(100svh - 8rem); }
+[data-genre="HORROR"] { --genre-color: #ef4444; }
+[data-genre="ROMANCE"] { --genre-color: #ec4899; }
+[data-genre="FANTASY"] { --genre-color: #22c55e; }
+[data-genre="SCI-FI"] { --genre-color: #3b82f6; }
+[data-genre="ADVENTURE"] { --genre-color: #eab308; }
+[data-genre="MYSTERY"] { --genre-color: #a855f7; }
+[data-genre="NON-FICTION"] { --genre-color: #06b6d4; }
 /* Match the pre-cutover 500ms background and border easing. */
 *, *::before, *::after { transition: background-color 500ms ease-in-out, border-color 500ms ease-in-out; }
 h1, h2, h3, span, button, svg { transition: none !important; }

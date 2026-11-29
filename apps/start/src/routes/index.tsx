@@ -1,8 +1,5 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router"
-import "@fontsource/im-fell-english-sc/400.css"
-import "@fontsource/raleway/400.css"
-import "@fontsource/raleway/600.css"
-import "@fontsource/raleway/700.css"
+import { BarChart3, Sparkles, Star, Users } from "lucide-react"
 import { getPublicHome, type HomeDashboard } from "../features/home/home.functions"
 import { GuestWelcomeMascot } from "../components/guest-welcome-mascot"
 import styles from "../features/home/home.module.css"
@@ -21,9 +18,9 @@ export const Route = createFileRoute("/")({
 })
 
 const features = [
-  { marker: "01", title: "Track reading progress", description: "Log reading sessions, follow your progress, and keep a useful record of every title." },
-  { marker: "02", title: "Rate & Review", description: "Share your thoughts and help other readers find their perfect books." },
-  { marker: "03", title: "Community", description: "Connect with fellow book lovers and discover recommendations." },
+  { Icon: BarChart3, title: "Track reading progress", description: "Log reading sessions, follow your progress, and keep a useful record of every title." },
+  { Icon: Star, title: "Rate & Review", description: "Share your thoughts and help other readers find their perfect books." },
+  { Icon: Users, title: "Community", description: "Connect with fellow book lovers and discover recommendations." },
 ] as const
 
 function formatCount(value: number) {
@@ -48,10 +45,10 @@ function HomePage() {
         <div className={styles.mascot}><GuestWelcomeMascot /></div>
       </section>
       <section className={styles.features} aria-label="Bookworm features">
-        {features.map((feature) => <article className={styles.feature} key={feature.marker}><span className={styles.featureIcon} aria-hidden="true">{feature.marker}</span><h2>{feature.title}</h2><p>{feature.description}</p></article>)}
+        {features.map(({ Icon, title, description }) => <article className={styles.feature} key={title}><Icon size={48} aria-hidden="true" /><h2>{title}</h2><p>{description}</p></article>)}
       </section>
       <section className={styles.stats} aria-label="Bookworm activity">
-        <div><strong>{formatCount(counts.titles)}</strong><span>Titles</span></div>
+        <div><strong>{formatCount(counts.titles)}</strong><span>Titles Tracked</span></div>
         <div><strong>{formatCount(counts.reviews)}</strong><span>Reviews Written</span></div>
         <div><strong>{formatCount(counts.clubs)}</strong><span>Clubs Created</span></div>
       </section>
@@ -86,7 +83,7 @@ function ReaderDashboard({ dashboard }: { dashboard: HomeDashboard }) {
   return <div className={styles.dashboard}>
     <div className={styles.feed}>
       <h1>Welcome back</h1><p className={styles.dashboardLead}>See what your fellow readers have been up to.</p>
-      <h2 className={styles.feedTab}>Your feed</h2>
+      <h2 className={styles.feedTab}><Sparkles size={16} aria-hidden="true" />Your feed</h2>
       {dashboard.activities.length ? dashboard.activities.map((event) => <article className={styles.activity} key={event.id}>
         <div className={styles.activityAvatar}>{event.avatarUrl ? <img src={event.avatarUrl} alt="" width="40" height="40" loading="lazy" /> : event.actorName.slice(0, 2).toUpperCase()}</div>
         <div><div className={styles.activityByline}><Link to="/users/$username" params={{ username: event.actorId }}>{event.actorName}</Link><time dateTime={event.createdAt ?? undefined}>{event.createdAt ? new Date(event.createdAt).toLocaleDateString() : ""}</time></div>
@@ -96,7 +93,7 @@ function ReaderDashboard({ dashboard }: { dashboard: HomeDashboard }) {
       </article>) : <p className={styles.emptyFeed}>Your feed is empty for now.</p>}
     </div>
     <aside className={styles.dashboardAside}>
-      <section className={styles.dashboardPanel}><h2>Readers to follow</h2>
+      <section className={styles.dashboardPanel}><h2><Users size={16} aria-hidden="true" />Readers to follow</h2>
         {dashboard.suggestions.length ? dashboard.suggestions.map((person) => <Link className={styles.suggestedReader} to="/users/$username" params={{ username: person.id }} key={person.id}>
           <span className={styles.activityAvatar}>{person.avatarUrl ? <img src={person.avatarUrl} alt="" width="36" height="36" loading="lazy" /> : person.username.slice(0, 2).toUpperCase()}</span>{person.username}
         </Link>) : <p className={styles.dashboardLead}>Follow more readers to tune your community feed.</p>}

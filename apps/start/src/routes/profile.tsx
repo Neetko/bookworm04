@@ -1,6 +1,8 @@
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query"
 import { createFileRoute, Link, redirect, useRouter } from "@tanstack/react-router"
 import { useState, type FormEvent } from "react"
+import { Dialog } from "../components/dialog"
+import ui from "../components/bookworm-ui.module.css"
 import { formatDate, formatDateTime } from "../features/date-format"
 import { ownProfileQuery } from "../features/profile/queries"
 import type { ActivityMetadata } from "../features/profile/validation"
@@ -112,7 +114,15 @@ function ProfilePage() {
       {data.profile.avatarUrl ? <img className={styles.avatar} src={data.profile.avatarUrl} alt="" width="104" height="104" /> : <div className={styles.avatarFallback} aria-hidden="true">{data.profile.username.slice(0, 1).toUpperCase() || "U"}</div>}
       <div><div className={styles.heroTop}><div><h1>{data.profile.username || "Anonymous"}</h1><p className={styles.email}>{data.profile.email}</p></div><button className={styles.button} type="button" onClick={() => { setEditing((value) => !value); setFeedback("") }}>Edit profile</button></div><p className={styles.bio}>{data.profile.bio || "No bio yet."}</p><p className={styles.member}>Member since {formatDate(data.profile.createdAt)}</p></div>
     </section>
-    {editing && <form className={styles.edit} onSubmit={submitProfile}><label>Username<input name="username" defaultValue={data.profile.username} maxLength={100} required /></label><label>Avatar<span className={styles.fileHelp}>PNG, JPEG, WebP, or GIF; max 2MB.</span><input name="avatar" type="file" accept="image/png,image/jpeg,image/webp,image/gif" /></label><label>Bio<textarea name="bio" defaultValue={data.profile.bio} maxLength={2_000} rows={5} /></label><button className={styles.button} type="submit" disabled={saving}>{saving ? "Saving…" : "Save changes"}</button>{feedback && <p className={styles.feedback} role="status">{feedback}</p>}</form>}
+    <Dialog open={editing} onDismiss={() => setEditing(false)} title="Edit profile" description="Update your public name, avatar, and bio." pending={saving}>
+      <form className={ui.form} onSubmit={submitProfile}>
+        <label>Username<input className={ui.field} name="username" defaultValue={data.profile.username} maxLength={100} required /></label>
+        <label>Avatar<span className={styles.fileHelp}>PNG, JPEG, WebP, or GIF, up to 2 MB.</span><input className={ui.field} name="avatar" type="file" accept="image/png,image/jpeg,image/webp,image/gif" /></label>
+        <label>Bio<textarea className={ui.field} name="bio" defaultValue={data.profile.bio} maxLength={2_000} rows={5} /></label>
+        {feedback && <p className={ui.error} role="alert">{feedback}</p>}
+        <div className={ui.footer}><button className={`${ui.button} ${ui.outline}`} type="button" disabled={saving} onClick={() => setEditing(false)}>Cancel</button><button className={ui.button} type="submit" disabled={saving}>{saving ? "Saving…" : "Save changes"}</button></div>
+      </form>
+    </Dialog>
     {!editing && feedback && <p className={styles.feedback} role="status">{feedback}</p>}
     <section className={styles.stats} aria-label="Reading statistics"><div className={styles.stat}><strong>{data.stats.booksRead}</strong><span>Books read</span></div><div className={styles.stat}><strong>{data.stats.reviewsWritten}</strong><span>Reviews</span></div><div className={styles.stat}><strong>{earnedBadges}</strong><span>Badges earned</span></div></section>
     <div className={styles.layout}>

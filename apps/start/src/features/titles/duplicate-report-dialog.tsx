@@ -1,12 +1,13 @@
 import { Link } from "@tanstack/react-router"
-import { useId, useRef, useState, type FormEvent } from "react"
+import { useState, type FormEvent } from "react"
+import { Dialog } from "../../components/dialog"
+import ui from "../../components/bookworm-ui.module.css"
 import styles from "./catalog.module.css"
 
 type Candidate = { id: string; title: string; author: string }
 
 export function DuplicateReportDialog({ title, signedIn }: { title: Candidate; signedIn: boolean }) {
-  const headingId = useId()
-  const dialog = useRef<HTMLDialogElement>(null)
+  const [open, setOpen] = useState(false)
   const [query, setQuery] = useState(title.title.slice(0, 100))
   const [candidates, setCandidates] = useState<Candidate[] | null>(null)
   const [selectedId, setSelectedId] = useState("")
@@ -55,7 +56,7 @@ export function DuplicateReportDialog({ title, signedIn }: { title: Candidate; s
         return
       }
       setFeedback(result.submitted ? "Duplicate reported to moderators." : "These titles have already been reported.")
-      dialog.current?.close()
+      setOpen(false)
     } catch {
       setError("Could not submit the report. Try again.")
     } finally {
@@ -66,33 +67,21 @@ export function DuplicateReportDialog({ title, signedIn }: { title: Candidate; s
   return <div className={styles.actionWithStatus}>
     <button type="button" className={`${styles.actionButton} ${styles.actionSecondary}`} onClick={() => {
       setError("")
-      dialog.current?.showModal()
+      setOpen(true)
     }}>Report a duplicate</button>
     <span className={styles.actionMessage} role="status">{feedback}</span>
-    <dialog
-      ref={dialog}
-      className={`${styles.progressDialog} ${styles.duplicateDialog}`}
-      aria-labelledby={headingId}
-      onCancel={(event) => { if (pending) event.preventDefault() }}
-    >
-      <div className={styles.dialogHeader}>
-        <div>
-          <h2 id={headingId}>Report a duplicate</h2>
-          <p>Choose another Bookworm entry for {title.title} by {title.author}.</p>
-        </div>
-        <button type="button" className={styles.closeButton} disabled={Boolean(pending)} onClick={() => dialog.current?.close()} aria-label="Close">×</button>
-      </div>
+    <Dialog open={open} onDismiss={() => setOpen(false)} title="Report a duplicate" description={`Choose another Bookworm entry for ${title.title} by ${title.author}.`} pending={Boolean(pending)}>
       <form className={styles.progressForm} onSubmit={search}>
         <label className={styles.reportQuery}>
           Title or author
-          <input autoFocus type="search" value={query} maxLength={100} required disabled={Boolean(pending)} onChange={(event) => {
+          <input className={ui.field} autoFocus type="search" value={query} maxLength={100} required disabled={Boolean(pending)} onChange={(event) => {
             setQuery(event.target.value)
             setCandidates(null)
             setSelectedId("")
             setError("")
           }} />
         </label>
-        <div className={styles.dialogActions}>
+        <div className={ui.footer}>
           <button type="submit" className={`${styles.actionButton} ${styles.actionSecondary}`} disabled={Boolean(pending) || !query.trim()}>{pending === "search" ? "Searching…" : "Search catalog"}</button>
         </div>
       </form>
@@ -104,11 +93,11 @@ export function DuplicateReportDialog({ title, signedIn }: { title: Candidate; s
             <Link to="/titles/$id" params={{ id: candidate.id }} target="_blank" rel="noopener" aria-label={`Open ${candidate.title} in a new tab`}>Open title</Link>
           </div>)}
         </fieldset>
-        <div className={styles.dialogActions}>
+        <div className={ui.footer}>
           <button type="submit" className={`${styles.actionButton} ${styles.actionPrimary}`} disabled={Boolean(pending) || !selectedId}>{pending === "submit" ? "Sending…" : "Send to moderators"}</button>
         </div>
       </form> : candidates && <p role="status">No other titles found. Try a different title or author.</p>}
-      {error && <p className={styles.formError} role="alert">{error}</p>}
-    </dialog>
+      {error && <p className={ui.error} role="alert">{error}</p>}
+    </Dialog>
   </div>
 }

@@ -1,10 +1,62 @@
-.page{min-height:100vh;background:var(--bw-background);color:var(--bw-text);font-family:Raleway,Arial,sans-serif}.page *{box-sizing:border-box}.page a{color:inherit;text-decoration:none}
-.skip{position:fixed;z-index:20;top:12px;left:12px;transform:translateY(-150%);background:var(--bw-card);color:var(--bw-text);padding:10px 14px;border-radius:3px}.skip:focus{transform:translateY(0)}
-.header{border-bottom:1px solid var(--bw-border)}.nav{max-width:1240px;min-height:76px;margin:auto;padding:12px 28px;display:flex;align-items:center;gap:36px}.brand{font:28px "IM Fell English SC",Georgia,serif;letter-spacing:.06em}.links{display:flex;gap:28px;align-items:center;margin:auto;font-size:14px;color:var(--bw-muted)}.links a:hover{color:var(--bw-primary)}.navActions{display:flex;gap:10px;align-items:center;margin-left:auto}.navActions form{margin:0}.signIn{display:inline-flex;min-height:35px;align-items:center;border:1px solid var(--bw-border);border-radius:6px;background:var(--bw-card);padding:7px 15px;color:var(--bw-text);font:600 12px Raleway,Arial,sans-serif;white-space:nowrap;cursor:pointer}.signIn:hover{border-color:var(--bw-primary)}
-.hero{max-width:1240px;margin:0 auto;padding:72px 28px 35px;min-height:465px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(320px,.9fr);align-items:center;gap:64px}.heroCopy{max-width:700px}.eyebrow{margin:0 0 18px;color:var(--bw-primary);font-size:12px;font-weight:700;letter-spacing:.22em;text-transform:uppercase}.hero h1{margin:0;max-width:650px;font:700 clamp(42px,5vw,64px)/.98 "IM Fell English SC",Georgia,serif;letter-spacing:-.035em}.lead{max-width:60ch;margin:25px 0 0;color:var(--bw-muted);font-size:17px;line-height:1.7}.actions{display:flex;gap:16px;flex-wrap:wrap;margin-top:32px}.primaryAction,.secondaryAction{display:inline-flex;min-height:49px;align-items:center;justify-content:center;padding:0 28px;border:1px solid var(--bw-primary);border-radius:6px;font-size:16px;font-weight:600}.primaryAction{background:var(--bw-primary);color:var(--bw-primary-text)!important}.primaryAction:hover{filter:brightness(1.1)}.secondaryAction:hover{background:var(--bw-tint)}.mascot{min-height:370px;display:flex;align-items:end;justify-content:center}
-.features{max-width:1240px;margin:20px auto 0;padding:0 28px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px}.feature{min-height:210px;text-align:center;background:var(--bw-card);border:1px solid var(--bw-border);border-radius:10px;padding:28px 24px;box-shadow:0 4px 12px #2f1b0f1c}.featureIcon{display:grid;place-items:center;width:46px;height:46px;margin:auto;color:var(--bw-primary);border:2px solid currentColor;border-radius:50%;font-size:15px;font-weight:700}.feature h2{font:600 22px "IM Fell English SC",Georgia,serif;margin:20px 0 10px}.feature p{color:var(--bw-muted);font-size:14px;line-height:1.6;margin:0}.stats{max-width:1200px;margin:64px auto 0;padding:0 28px 72px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;text-align:center}.stats strong{display:block;color:var(--bw-primary);font-size:32px}.stats span{display:block;margin-top:8px;color:var(--bw-muted);font-size:14px}
-@media(max-width:900px){.links{gap:16px}.hero{grid-template-columns:1fr;gap:20px;text-align:center}.heroCopy{margin:auto}.lead{margin-left:auto;margin-right:auto}.actions{justify-content:center}.mascot{min-height:350px}.features{gap:14px}}
-@media(max-width:650px){.nav{padding:12px 18px;flex-wrap:wrap;gap:12px}.brand{font-size:23px}.links{order:3;width:100%;justify-content:center;margin:0}.links a{font-size:12px}.navActions{margin-left:auto}.hero{padding:48px 18px 15px;gap:10px}.hero h1{font-size:44px}.lead{font-size:15px}.actions{flex-direction:column}.mascot{min-height:320px}.features{grid-template-columns:1fr;margin-top:16px;padding:0 18px}.feature{min-height:0}.stats{margin-top:42px;gap:10px;padding:0 18px 65px}.stats strong{font-size:24px}.stats span{font-size:11px}}
-.dashboard{max-width:1200px;margin:0 auto;padding:48px 28px 84px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:32px}.feed h1{font-size:30px;margin:0}.dashboardLead{color:var(--bw-muted);font-size:14px;line-height:1.6}.feedTab{font-size:16px;font-weight:600;margin:30px 0 20px;border-bottom:2px solid var(--bw-primary);padding-bottom:12px}.activity,.dashboardPanel{border:1px solid var(--bw-border);border-radius:14px;background:var(--bw-card);padding:20px}.activity{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:14px;margin-bottom:14px}.activityAvatar{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;background:var(--bw-tint);color:var(--bw-primary);font-weight:700;overflow:hidden}.activityAvatar img{width:100%;height:100%;object-fit:cover}.activityByline{display:flex;align-items:baseline;flex-wrap:wrap;gap:10px;font-size:13px;font-weight:600}.activityByline time{font-size:11px;color:var(--bw-muted);font-weight:400}.activity p{font-size:14px;line-height:1.6}.activity blockquote{margin:0;padding:10px 12px;border:1px solid var(--bw-border);border-radius:5px;color:var(--bw-muted);font-size:13px}.activityTitle{width:70px;min-height:80px;display:grid;place-items:center}.activityTitle img{width:70px;height:105px;object-fit:cover;border-radius:4px}.emptyFeed{border:1px dashed var(--bw-border);border-radius:14px;background:var(--bw-card);padding:24px;color:var(--bw-muted);font-size:14px}.dashboardAside{display:grid;align-content:start;gap:20px}.dashboardPanel h2{font-size:16px;margin:0 0 20px}.suggestedReader{display:flex;align-items:center;gap:12px;border:1px solid var(--bw-border);border-radius:8px;padding:9px;margin-top:8px;font-size:13px;font-weight:600}.suggestedReader .activityAvatar{width:36px;height:36px}.progressStats{display:grid;grid-template-columns:1fr 1fr;gap:20px;text-align:center}.progressStats strong{display:block;color:var(--bw-primary);font-size:24px}.progressStats span{display:block;margin-top:5px;color:var(--bw-muted);font-size:11px}
-@media(max-width:850px){.dashboard{grid-template-columns:1fr}.dashboardAside{grid-template-columns:1fr 1fr}}
-@media(max-width:600px){.dashboard{padding:34px 18px 65px}.dashboardAside{grid-template-columns:1fr}.activity{grid-template-columns:40px minmax(0,1fr)}.activityTitle{display:none}}
+.page { color: var(--foreground); }
+.hero, .features, .stats { max-width: 80rem; margin-inline: auto; padding-inline: 1rem; }
+.hero { display: grid; align-items: center; gap: 2.5rem; padding-top: 3.5rem; text-align: center; }
+.hero h1 { margin: 0; font: 700 2.25rem/0.98 var(--font-display); letter-spacing: -0.035em; text-wrap: balance; }
+.eyebrow { margin: 0 0 1rem; color: var(--primary); font: 600 0.75rem/1.4 var(--font-ui); letter-spacing: 0.22em; text-transform: uppercase; }
+.lead { margin: 1.5rem auto 0; max-width: 58ch; color: var(--muted-foreground); font: 400 1rem/1.75 var(--font-ui); }
+.actions { display: flex; flex-direction: column; justify-content: center; gap: 1rem; margin-top: 2rem; }
+.primaryAction { composes: button from "../../components/bookworm-ui.module.css"; }
+.secondaryAction { composes: button outline from "../../components/bookworm-ui.module.css"; }
+.actions a { padding: 0.625rem 2rem; font-size: 1.125rem; }
+.mascot { position: relative; display: flex; align-items: end; justify-content: center; width: 100%; max-width: 28rem; min-height: 21.875rem; margin-inline: auto; }
+.features { display: grid; gap: 2rem; margin-top: 5rem; }
+.feature { padding: 1.5rem; text-align: center; border: 1px solid var(--border); border-radius: var(--card-radius); background: var(--card); box-shadow: var(--surface-shadow); }
+.feature svg { margin-bottom: 1rem; color: var(--primary); }
+.feature h2 { margin: 0 0 0.5rem; font-size: 1.25rem; }
+.feature p { margin: 0; color: var(--muted-foreground); font: 400 1rem/1.5 var(--font-ui); }
+.stats { display: grid; gap: 2rem; margin-top: 4rem; padding-bottom: 3.5rem; text-align: center; font: 400 1rem/1.5 var(--font-ui); }
+.stats strong, .stats span { display: block; }
+.stats strong { color: var(--primary); font-size: 1.875rem; font-variant-numeric: tabular-nums; }
+.stats span { color: var(--muted-foreground); }
+
+.dashboard { display: grid; gap: 2rem; max-width: 72rem; margin-inline: auto; padding: 3rem 1rem; }
+.feed h1 { margin: 0; font: 700 1.875rem/1.2 var(--font-display); }
+.dashboardLead { margin: 0.25rem 0 0; color: var(--muted-foreground); }
+.feedTab { display: inline-flex; align-items: center; gap: 0.375rem; margin: 1.5rem 0; padding: 0.375rem 0.75rem; border-radius: 999px; background: var(--primary); color: var(--primary-foreground); font-size: 0.875rem; }
+.activity { display: grid; grid-template-columns: 2.5rem minmax(0, 1fr) auto; gap: 0.75rem; margin-bottom: 1rem; padding: 1rem; border: 1px solid var(--border); border-radius: 1rem; background: var(--card); box-shadow: var(--surface-shadow); }
+.activityAvatar { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; overflow: hidden; background: var(--muted); }
+.activityAvatar img { width: 100%; height: 100%; object-fit: cover; }
+.activityByline { display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; align-items: baseline; }
+.activityByline time { color: var(--muted-foreground); font: 400 0.6875rem var(--font-ui); }
+.activityByline a, .suggestedReader { color: var(--foreground); text-decoration: none; }
+.activityByline a:hover, .suggestedReader:hover { text-decoration: underline; }
+.activity p, .activity blockquote { margin: 0.5rem 0 0; font: 400 0.875rem/1.5 var(--font-ui); overflow-wrap: anywhere; }
+.activity blockquote { padding: 0.5rem 0.75rem; border: 1px solid var(--border); border-radius: var(--radius); color: var(--muted-foreground); }
+.activityTitle img { width: 4rem; height: auto; border-radius: var(--radius); }
+.emptyFeed { margin: 0; padding: 1.5rem; border: 1px dashed var(--border); border-radius: 1rem; color: var(--muted-foreground); background: var(--card); }
+.dashboardAside { display: grid; gap: 1.5rem; align-content: start; }
+.dashboardPanel { padding: 1.25rem; border: 1px solid var(--border); border-radius: 1rem; background: var(--card); }
+.dashboardPanel h2 { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 1rem; font-size: 1rem; }
+.dashboardPanel svg { color: var(--primary); }
+.suggestedReader { display: flex; align-items: center; gap: 0.75rem; margin-top: 0.75rem; padding: 0.75rem; border: 1px solid var(--border); border-radius: var(--card-radius); }
+.progressStats { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; text-align: center; }
+.progressStats strong, .progressStats span { display: block; }
+.progressStats strong { color: var(--primary); font-size: 1.5rem; }
+.progressStats span { color: var(--muted-foreground); font: 400 0.75rem/1.5 var(--font-ui); }
+@media (min-width: 40rem) {
+  .hero, .features, .stats, .dashboard { padding-inline: 1.5rem; }
+  .hero { padding-top: 5rem; }
+  .hero h1 { font-size: 3rem; }
+  .lead { font-size: 1.125rem; }
+  .actions { flex-direction: row; }
+  .mascot { min-height: 25.625rem; }
+}
+@media (min-width: 48rem) { .features, .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 64rem) {
+  .hero, .features, .stats, .dashboard { padding-inline: 2rem; }
+  .hero { grid-template-columns: minmax(0, 1.1fr) minmax(20rem, 0.9fr); gap: 4rem; text-align: left; }
+  .hero h1 { font-size: 3.75rem; }
+  .lead { margin-left: 0; }
+  .actions { justify-content: flex-start; }
+  .dashboard { grid-template-columns: minmax(0, 1fr) 20rem; }
+}

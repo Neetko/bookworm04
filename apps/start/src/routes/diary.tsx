@@ -7,6 +7,9 @@ import { normalizeDiarySearch } from "../features/diary/validation"
 import { GENRES } from "../features/titles/catalog"
 import styles from "../features/diary/diary.module.css"
 import { BookCover } from "../components/book-cover"
+import { Dialog } from "../components/dialog"
+import { ReadingProgressFields } from "../components/reading-progress-fields"
+import ui from "../components/bookworm-ui.module.css"
 
 export const Route = createFileRoute("/diary")({
   validateSearch: normalizeDiarySearch,
@@ -111,20 +114,25 @@ function DiaryPage() {
 
   return <main className={styles.shell}>
     <div className={styles.heading}><div><h1>Reading diary</h1><p>Your private record of pages, listening, and notes.</p></div><button className={styles.button} type="button" onClick={() => { setComposing((value) => !value); setFeedback("") }} disabled={!data.titleOptions.length}>New entry</button></div>
-    {composing && <form className={styles.composer} onSubmit={saveEntry}>
-      <label>Title<select value={selectedTitleId} onChange={(event) => chooseTitle(event.target.value)} required><option value="">Choose from Planned or Current Reading</option>{data.titleOptions.map((title) => <option key={title.id} value={title.id}>{title.title} — {title.author}</option>)}</select></label>
-      <label>Format<select value={mode} onChange={(event) => { setMode(event.target.value as "pages" | "audiobook"); setCurrent(0); setTotal(event.target.value === "pages" ? 300 : 600) }}><option value="pages">Pages</option><option value="audiobook">Audiobook</option></select></label>
-      <label>{mode === "pages" ? "Current / total pages" : "Listened / total minutes"}<span className={styles.actions}><input type="number" min="0" max="1000000" value={current} onChange={(event) => setCurrent(Number(event.target.value))} required /><input type="number" min="1" max="1000000" value={total} onChange={(event) => setTotal(Number(event.target.value))} required /></span></label>
-      <label>Note (optional)<textarea name="noteText" maxLength={10_000} rows={5} /></label>
-      <div className={styles.actions}><button className={styles.button} type="submit" disabled={saving || !selectedTitleId || current < 0 || total < 1 || current > total}>{saving ? "Saving…" : "Save entry"}</button><button className={styles.button} type="button" onClick={() => setComposing(false)} disabled={saving}>Cancel</button></div>
-    </form>}
-    {feedback && <p className={styles.feedback} role="status">{feedback}</p>}
+    <Dialog open={composing} onDismiss={() => setComposing(false)} title="New diary entry" pending={saving} wide>
+      <form className={ui.form} onSubmit={saveEntry}>
+        <label>Title<select className={ui.field} value={selectedTitleId} onChange={(event) => chooseTitle(event.target.value)} required><option value="">Choose from Planned or Current Reading</option>{data.titleOptions.map((title) => <option key={title.id} value={title.id}>{title.title} — {title.author}</option>)}</select></label>
+        <ReadingProgressFields mode={mode} current={current} total={total} onCurrentChange={setCurrent} onTotalChange={setTotal} onModeChange={(value) => { setMode(value); setCurrent(0); setTotal(value === "pages" ? 300 : 600) }} />
+        <label>Note (optional)<textarea className={ui.field} name="noteText" maxLength={10_000} rows={5} /></label>
+        {feedback && <p className={ui.error} role="alert">{feedback}</p>}
+        <div className={ui.footer}>
+          <button className={`${ui.button} ${ui.outline}`} type="button" onClick={() => setComposing(false)} disabled={saving}>Cancel</button>
+          <button className={ui.button} type="submit" disabled={saving || !selectedTitleId || current < 0 || total < 1 || current > total}>{saving ? "Saving…" : "Save entry"}</button>
+        </div>
+      </form>
+    </Dialog>
+    {!composing && feedback && <p className={styles.feedback} role="status">{feedback}</p>}
     <form className={styles.filters} onSubmit={applyFilters}>
       <label>Filter by<select name="filterBy" value={filterMode} onChange={(event) => setFilterMode(event.target.value as typeof filterMode)}><option value="none">All entries</option><option value="genre">Genre</option><option value="author">Author</option><option value="title">Title</option></select></label>
       <label>Value{filterMode === "genre" ? <select name="genres" defaultValue={search.genres}><option value="">Any genre</option>{GENRES.map((genre) => <option key={genre} value={genre}>{genre}</option>)}</select> : <input name="value" list={filterMode === "author" ? "diary-authors" : "diary-titles"} defaultValue={filterMode === "author" ? search.author : search.title} disabled={filterMode === "none"} />}</label>
       <button className={styles.button} type="submit">Apply</button>
       <datalist id="diary-authors">{data.authors.map((author) => <option key={author} value={author} />)}</datalist><datalist id="diary-titles">{data.titles.map((title) => <option key={title} value={title} />)}</datalist>
     </form>
-    {!data.entries.length ? <div className={styles.empty}>{data.allEntries.length ? "No entries match this filter." : "No entries yet. Add a title to Planned Reading, then record your progress."}</div> : <div className={styles.timeline}>{grouped.map(([date, entries]) => <section className={styles.day} key={date}><h2>{formatDate(date)}</h2><div className={styles.dayEntries}>{entries.map((entry) => <Link className={styles.entry} key={entry.id} to="/diary/$id" params={{ id: entry.id }} search={search} preload="intent">{entry.coverUrl ? <BookCover className={styles.cover} src={entry.coverUrl} alt="" width="82" height="142" sizes="82px" loading="lazy" /> : <span className={`${styles.cover} ${styles.coverFallback}`}>{entry.title.slice(0, 1)}</span>}<div className={styles.entryBody}><div className={styles.entryTop}><h3>{entry.title}</h3>{entry.isCompleted && <span className={styles.complete}>Finished</span>}</div><p className={styles.author}>{entry.author}</p><div className={styles.progress}><span style={{ width: `${entry.progressPercent}%` }} /></div><div className={styles.progressMeta}><span>{progressCopy(entry)}</span><strong>{entry.progressPercent}%</strong></div>{entry.noteText && <p className={styles.note}>{entry.noteText}</p>}</div></Link>)}</div></section>)}</div>}
+    {!data.entries.length ? <div className={styles.empty}>{data.allEntries.length ? "No entries match this filter." : "No entries yet. Add a title to Planned Reading, then record your progress."}</div> : <div className={styles.timeline}>{grouped.map(([date, entries]) => <section className={styles.day} key={date}><h2>{formatDate(date)}</h2><div className={styles.dayEntries}>{entries.map((entry) => <Link className={styles.entry} key={entry.id} to="/diary/$id" params={{ id: entry.id }} search={search} preload="intent">{entry.coverUrl ? <BookCover className={styles.cover} src={entry.coverUrl} alt="" width="82" height="142" sizes="82px" loading="lazy" /> : <span className={`${styles.cover} ${styles.coverFallback}`}>{entry.title.slice(0, 1)}</span>}<div className={styles.entryBody}><div className={styles.entryTop}><h3>{entry.title}</h3>{entry.isCompleted && <span className={styles.complete}>Finished</span>}</div><p className={styles.author}>{entry.author}</p><progress className={styles.progress} max={100} value={entry.progressPercent} aria-label="Reading progress" /><div className={styles.progressMeta}><span>{progressCopy(entry)}</span><strong>{entry.progressPercent}%</strong></div>{entry.noteText && <p className={styles.note}>{entry.noteText}</p>}</div></Link>)}</div></section>)}</div>}
   </main>
 }

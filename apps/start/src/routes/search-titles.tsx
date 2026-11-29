@@ -1,11 +1,14 @@
 import { createFileRoute, getRouteApi, Link, useNavigate } from "@tanstack/react-router"
-import { useEffect, useState, type FormEvent } from "react"
-import { GENRES, normalizeCatalogSearch, normalizeGenres, type CatalogSearch, type Genre } from "../features/titles/catalog"
+import { BookOpen, Search } from "lucide-react"
+import { useEffect, useState, type FormEvent, type ReactNode } from "react"
+import { normalizeCatalogSearch, normalizeGenres, type CatalogSearch, type Genre } from "../features/titles/catalog"
 import { getCatalogSearchPage } from "../features/titles/catalog.functions"
-import type { ExternalCatalogTitle } from "../features/titles/external.server"
+import { GenreDots, GenreOptions } from "../features/titles/genre-options"
+import { IngestDialog } from "../features/titles/ingest-dialog"
 import styles from "../features/titles/catalog.module.css"
 import externalStyles from "../features/titles/external-catalog.module.css"
 import { BookCover } from "../components/book-cover"
+import ui from "../components/bookworm-ui.module.css"
 
 export const Route = createFileRoute("/search-titles")({
   validateSearch: (search) => normalizeCatalogSearch(search),
@@ -89,32 +92,24 @@ function CatalogSearchForm({ search, canSearchExternal }: { search: CatalogSearc
       }}
     >
       <div className={styles.fields}>
-        <label>Title<input name="title" type="search" maxLength={100} value={title} placeholder="Search by title" onFocus={() => setShowSuggestions(true)} onChange={(event) => { setTitle(event.target.value); setShowSuggestions(true) }} /></label>
-        <label>Author<input name="author" type="search" maxLength={100} value={author} placeholder="Search by author" onFocus={() => setShowSuggestions(true)} onChange={(event) => { setAuthor(event.target.value); setShowSuggestions(true) }} /></label>
+        <label className={ui.iconField}><Search size={16} aria-hidden="true" /><input className={ui.field} aria-label="Title" name="title" type="search" maxLength={100} value={title} placeholder="Title (press Enter)" onFocus={() => setShowSuggestions(true)} onChange={(event) => { setTitle(event.target.value); setShowSuggestions(true) }} /></label>
+        <input className={ui.field} aria-label="Author" name="author" type="search" maxLength={100} value={author} placeholder="Author (optional)" onFocus={() => setShowSuggestions(true)} onChange={(event) => { setAuthor(event.target.value); setShowSuggestions(true) }} />
       </div>
       {suggestions.length > 0 && <ul className={styles.suggestions} aria-label="Suggested titles">
         {suggestions.map((suggestion) => <li key={suggestion.id}>
           <Link to="/titles/$id" params={{ id: suggestion.id }}>{suggestion.title} · {suggestion.author}</Link>
         </li>)}
       </ul>}
-      <fieldset className={styles.genres} disabled={includeExternal}>
-        <legend>Genres</legend>
-        {GENRES.map((genre) => (
-          <label className={styles.genreOption} data-genre={genre} key={genre}>
-            <input type="checkbox" name="genre" value={genre} checked={genres.includes(genre)} onChange={() => toggleGenre(genre)} />
-            <span>{genre}</span>
-          </label>
-        ))}
-      </fieldset>
       <label className={externalStyles.externalToggle}>
-        <input type="checkbox" name="includeExternal" checked={includeExternal} disabled={!canSearchExternal} onChange={(event) => {
+        <input type="checkbox" role="switch" name="includeExternal" checked={includeExternal} disabled={!canSearchExternal} onChange={(event) => {
           const checked = event.target.checked
           setIncludeExternal(checked)
           if (title.trim() || author.trim() || search.includeExternal || search.genres) runSearch(checked)
         }} />
-        Include Google Books results{canSearchExternal ? "" : " (sign-in required)"}
+        Include external results
       </label>
-      <button className={styles.submit} type="submit">Search catalog</button>
+      <GenreOptions name="genre" legend="Filter by genre" selected={genres} onToggle={toggleGenre} disabled={includeExternal} />
+      <button className={ui.visuallyHidden} type="submit" tabIndex={-1}>Search catalog</button>
     </form>
   )
 }
@@ -128,87 +123,44 @@ function SearchTitlesPage() {
   return (
     <div className={styles.page}>
       <main className={styles.main}>
-        <div className={styles.heading}>
-          <p className={styles.eyebrow}>Find your next read</p>
-          <h1>Search Titles</h1>
-          <p>Browse the local Bookworm catalog by title, author, or genre.</p>
-        </div>
-
+        <h1 className={styles.heading}>Search Titles</h1>
         <CatalogSearchForm
           key={JSON.stringify(search)}
           search={search}
           canSearchExternal={Boolean(viewer)}
         />
 
-        {external.status === "signed-out" ? <p className={styles.notice}>Sign in to search Google Books and submit new titles.</p> : null}
+        {!viewer ? <p className={styles.notice}>Guests can browse local Bookworm titles. <Link to="/auth">Sign in</Link> to search external sources or ingest new titles.</p> : null}
         {external.status === "query-required" ? <p className={styles.notice}>Enter a title or author to search Google Books.</p> : null}
         {external.status === "unavailable" ? <p className={styles.notice}>Google Books is temporarily unavailable. Local results are still shown.</p> : null}
-        <div className={styles.resultHeader}>
-          <h2>{active ? "Results" : "Browse titles"}</h2>
-          <span>{titles.length} {titles.length === 1 ? "title" : "titles"}</span>
+        <div className={styles.results}>
+          {titles.map((title) => <CatalogResult key={title.id} title={title} localId={title.id} genres={title.genres} />)}
+          {external.status === "ok" && external.titles.map((title) => <CatalogResult key={title.volumeId} title={title} localId={title.localTitleId}>
+            {title.localTitleId ? <span className={externalStyles.feedback}>In Bookworm</span> : <IngestDialog title={title} />}
+          </CatalogResult>)}
+          {!titles.length && (external.status !== "ok" || !external.titles.length) && <p className={styles.empty}>{active ? "No titles matched this search." : "No titles to browse yet."}</p>}
         </div>
-        {titles.length === 0 ? <p className={styles.empty}>No titles matched this search.</p> : (
-          <div className={styles.grid}>
-            {titles.map((title) => (
-              <Link key={title.id} to="/titles/$id" params={{ id: title.id }} className={styles.card} preload="intent">
-                <div className={styles.cover}>
-                  {title.coverUrl ? <BookCover src={title.coverUrl} alt="" width="210" height="315" sizes="(max-width: 600px) 42vw, 210px" loading="lazy" decoding="async" /> : <span aria-hidden="true">B</span>}
-                </div>
-                <div className={styles.cardContent}>
-                  <h3>{title.title}</h3>
-                  <p>by {title.author}</p>
-                  {title.year ? <small>{title.year}</small> : null}
-                  {title.genres.length ? <div className={styles.tags}>{title.genres.map((genre) => <span data-genre={genre} key={genre}>{genre}</span>)}</div> : null}
-                </div>
-              </Link>
-            ))}
-          </div>
-        )}
-
-        {external.status === "ok" ? <>
-          <div className={styles.resultHeader}>
-            <h2>Google Books</h2>
-            <span>{external.titles.length} external {external.titles.length === 1 ? "title" : "titles"}</span>
-          </div>
-          {external.titles.length ? <div className={externalStyles.externalGrid}>{external.titles.map((title) => <ExternalTitleCard key={title.volumeId} title={title} />)}</div> : <p className={styles.empty}>No Google Books titles matched this search.</p>}
-        </> : null}
       </main>
     </div>
   )
 }
 
-function ExternalTitleCard({ title }: { title: ExternalCatalogTitle }) {
-  const [genres, setGenres] = useState<Genre[]>([])
-  const [busy, setBusy] = useState(false)
-  const [feedback, setFeedback] = useState("")
-
-  function toggle(genre: Genre) {
-    setGenres((current) => current.includes(genre) ? current.filter((item) => item !== genre) : [...current, genre])
-  }
-
-  async function submit() {
-    if (!genres.length) { setFeedback("Choose at least one genre."); return }
-    setBusy(true); setFeedback("")
-    try {
-      const response = await fetch("/api/titles/external", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ volumeId: title.volumeId, genres }) })
-      const body = await response.json().catch(() => null) as { error?: string } | null
-      setFeedback(response.ok ? "Submitted for staff review." : body?.error ?? "Could not submit this title.")
-    } catch {
-      setFeedback("Could not submit this title.")
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  return <article className={externalStyles.externalCard}>
-    <div className={externalStyles.externalCover}>{title.coverUrl ? <BookCover src={title.coverUrl} alt="" width="150" height="225" sizes="150px" loading="lazy" decoding="async" /> : <span aria-hidden="true">B</span>}</div>
-    <div className={externalStyles.externalContent}>
-      <h3>{title.title}</h3><p>by {title.author}</p>{title.year ? <small>{title.year}</small> : null}
-      {title.localTitleId ? <Link className={externalStyles.submitLink} to="/titles/$id" params={{ id: title.localTitleId }}>View in Bookworm</Link> : <>
-        <fieldset className={externalStyles.externalGenres}><legend>Genres for review</legend>{GENRES.map((genre) => <label className={styles.genreOption} data-genre={genre} key={genre}><input type="checkbox" checked={genres.includes(genre)} onChange={() => toggle(genre)} /><span>{genre}</span></label>)}</fieldset>
-        <button type="button" className={styles.submit} disabled={busy} onClick={() => void submit()}>{busy ? "Submitting…" : "Submit to Bookworm"}</button>
-        {feedback ? <p className={externalStyles.feedback} role="status">{feedback}</p> : null}
-      </>}
+function CatalogResult({ title, localId, genres, children }: {
+  title: { title: string; author: string; description: string | null; coverUrl: string | null }
+  localId: string | null
+  genres?: Genre[]
+  children?: ReactNode
+}) {
+  const description = title.description?.replace(/<[^>]*>/g, " ").trim()
+  return <article className={styles.result} data-local={Boolean(localId)}>
+    {localId && <Link className={styles.resultLink} aria-label={`Open ${title.title}`} to="/titles/$id" params={{ id: localId }} preload="intent" />}
+    <div className={styles.cover}>{title.coverUrl ? <BookCover src={title.coverUrl} alt="" width="150" height="225" sizes="(max-width: 640px) 96px, 150px" loading="lazy" decoding="async" /> : <BookOpen size={42} aria-hidden="true" />}</div>
+    <div className={styles.resultBody}>
+      <h2>{title.title}</h2>
+      <p>by {title.author}</p>
+      {genres && <GenreDots genres={genres} />}
+      {description && <p className={styles.resultDescription}>{description}</p>}
+      {children && <div className={styles.resultActions}>{children}</div>}
     </div>
   </article>
 }
