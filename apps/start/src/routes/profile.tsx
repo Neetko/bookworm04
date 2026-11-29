@@ -1,6 +1,5 @@
-import { ThemeToggle } from "../components/theme-toggle"
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query"
-import { createFileRoute, Link, redirect } from "@tanstack/react-router"
+import { createFileRoute, Link, redirect, useRouter } from "@tanstack/react-router"
 import { useState, type FormEvent } from "react"
 import { formatDate, formatDateTime } from "../features/date-format"
 import { ownProfileQuery } from "../features/profile/queries"
@@ -43,6 +42,7 @@ function activityText(type: string, metadata: ActivityMetadata | null, username:
 }
 
 function ProfilePage() {
+  const router = useRouter()
   const { data } = useSuspenseQuery(ownProfileQuery())
   const queryClient = useQueryClient()
   const [activeList, setActiveList] = useState("to-read")
@@ -97,6 +97,7 @@ function ProfilePage() {
         }
       }
       await queryClient.refetchQueries({ queryKey: ["profile", "own"] })
+      await router.invalidate()
       setFeedback("Profile updated.")
       setEditing(false)
     } catch (error) {
@@ -107,7 +108,6 @@ function ProfilePage() {
   }
 
   return <main className={styles.shell}>
-    <div className={styles.top}><Link to="/">Bookworm</Link><nav><Link to="/diary" search={{ filterBy: "none", genres: "", author: "", title: "" }}>Diary</Link><Link to="/notifications">Notifications</Link><Link to="/messages" search={{ folder: "inbox", page: 1 }}>Messages</Link><ThemeToggle /></nav></div>
     <section className={styles.hero}>
       {data.profile.avatarUrl ? <img className={styles.avatar} src={data.profile.avatarUrl} alt="" width="104" height="104" /> : <div className={styles.avatarFallback} aria-hidden="true">{data.profile.username.slice(0, 1).toUpperCase() || "U"}</div>}
       <div><div className={styles.heroTop}><div><h1>{data.profile.username || "Anonymous"}</h1><p className={styles.email}>{data.profile.email}</p></div><button className={styles.button} type="button" onClick={() => { setEditing((value) => !value); setFeedback("") }}>Edit profile</button></div><p className={styles.bio}>{data.profile.bio || "No bio yet."}</p><p className={styles.member}>Member since {formatDate(data.profile.createdAt)}</p></div>

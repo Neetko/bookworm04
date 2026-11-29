@@ -2,7 +2,6 @@ import { createFileRoute, Link, redirect } from "@tanstack/react-router"
 import "@fontsource/im-fell-english-sc/400.css"
 import "@fontsource/raleway/400.css"
 import "@fontsource/raleway/600.css"
-import { ThemeToggle } from "../components/theme-toggle"
 import { getAuthStatus } from "../features/auth/auth.functions"
 import styles from "../features/auth/auth.module.css"
 
@@ -22,7 +21,6 @@ function AuthPage() {
   const { mode, error } = Route.useSearch()
   const isSignup = mode === "signup"
   return <div className={styles.page}>
-    <header className={styles.header}><Link to="/" className={styles.brand}>BOOKWORM</Link><ThemeToggle /></header>
     <main className={styles.card}>
       <p className={styles.eyebrow}>Your reading life starts here</p>
       <h1>{isSignup ? "Join Bookworm" : "Welcome back"}</h1>

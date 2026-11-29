@@ -5,7 +5,6 @@ import "@fontsource/raleway/600.css"
 import "@fontsource/raleway/700.css"
 import { getPublicHome, type HomeDashboard } from "../features/home/home.functions"
 import { GuestWelcomeMascot } from "../components/guest-welcome-mascot"
-import { ThemeToggle } from "../components/theme-toggle"
 import styles from "../features/home/home.module.css"
 
 export const Route = createFileRoute("/")({
@@ -34,18 +33,7 @@ function formatCount(value: number) {
 function HomePage() {
   const { counts, reader, dashboard } = Route.useLoaderData()
   return <div className={styles.page}>
-    <a className={styles.skip} href="#main-content">Skip to main content</a>
-    <header className={styles.header}><nav className={styles.nav} aria-label="Primary navigation">
-      <Link className={styles.brand} to="/">BOOKWORM</Link>
-      <div className={styles.links}>
-        <Link to="/search-titles" search={{ q: "", title: "", author: "", genres: "", includeExternal: false }}>Titles</Link>
-        <Link to="/community" search={{ q: "", t: "", genres: "" }}>Community</Link>
-        <Link to="/about">About</Link>
-        {reader?.onboarded ? <><Link to="/diary" search={{ filterBy: "none", genres: "", author: "", title: "" }}>Diary</Link><Link to="/messages" search={{ folder: "inbox", page: 1 }}>Messages</Link><Link to="/profile">My profile</Link></> : null}
-      </div>
-      <div className={styles.navActions}><ThemeToggle />{reader ? <form action="/api/auth/logout" method="post"><button className={styles.signIn} type="submit">Sign out</button></form> : <Link className={styles.signIn} to="/auth" search={{}}>Sign in</Link>}</div>
-    </nav></header>
-    <main id="main-content">
+    <main>
       {dashboard ? <ReaderDashboard dashboard={dashboard} /> : <>
       <section className={styles.hero}>
         <div className={styles.heroCopy}>
