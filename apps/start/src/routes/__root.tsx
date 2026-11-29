@@ -1,5 +1,9 @@
 import type { ReactNode } from "react"
 import type { QueryClient } from "@tanstack/react-query"
+import { SiteNavigation, SiteFooter } from "../components/site-navigation"
+import { getNavigationViewer } from "../components/site-navigation.functions"
+import "@fontsource/im-fell-english-sc/400.css"
+import "@fontsource/raleway/600.css"
 import "../styles/global.css"
 import {
   createRootRouteWithContext,
@@ -24,6 +28,9 @@ function configuredSupabaseImageOrigin() {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  loader: () => getNavigationViewer(),
+  // OAuth, sign-out, and onboarding reload the document. Profile edits invalidate this loader.
+  staleTime: Infinity,
   headers: ({ ssr }) => {
     const nonce = ssr?.nonce
     if (!nonce) return
@@ -72,9 +79,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 })
 
 function Root() {
+  const viewer = Route.useLoaderData() ?? null
   return (
     <Document>
-      <Outlet />
+      <SiteNavigation viewer={viewer} />
+      <div id="main-content" tabIndex={-1}>
+        <Outlet />
+      </div>
+      <SiteFooter />
     </Document>
   )
 }

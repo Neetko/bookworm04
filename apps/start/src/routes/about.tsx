@@ -1,4 +1,3 @@
-import { ThemeToggle } from "../components/theme-toggle"
 import { createFileRoute, Link } from "@tanstack/react-router"
 import "@fontsource/im-fell-english-sc/400.css"
 import "@fontsource/raleway/400.css"
@@ -49,18 +48,7 @@ const features = [
 function AboutPage() {
   return (
     <div className={styles.page}>
-      <a className={styles.skip} href="#main-content">Skip to main content</a>
-      <header className={styles.header}>
-        <nav className={styles.nav} aria-label="Primary navigation">
-          <Link className={styles.brand} to="/" aria-label="Bookworm home">BOOKWORM</Link>
-          <div className={styles.links}>
-            <Link to="/">Home</Link>
-            <Link to="/auth">Sign in</Link>
-          </div>
-        <ThemeToggle /></nav>
-      </header>
-
-      <main id="main-content" className={styles.main}>
+      <main className={styles.main}>
         <div className={styles.intro}>
           <p className={styles.eyebrow}>Reading is better with context</p>
           <h1>About Bookworm</h1>
@@ -88,11 +76,6 @@ function AboutPage() {
           </p>
         </section>
       </main>
-
-      <footer className={styles.footer}>
-        <span>Bookworm</span>
-        <span>About</span>
-      </footer>
     </div>
   )
 }

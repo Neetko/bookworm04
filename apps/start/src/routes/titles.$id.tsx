@@ -1,5 +1,4 @@
 import { useEffect, useState, type FormEvent } from "react"
-import { ThemeToggle } from "../components/theme-toggle"
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router"
 import { getTitleDetail } from "../features/titles/catalog.functions"
 import type { CatalogDetail } from "../features/titles/catalog"
@@ -194,16 +193,6 @@ function TitleDetailPage() {
 
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <nav className={styles.nav} aria-label="Primary navigation">
-          <Link to="/" className={styles.brand}>BOOKWORM</Link>
-          <div className={styles.navLinks}>
-            <Link to="/search-titles" search={{ q: "", title: "", author: "", genres: "", includeExternal: false }}>Search Titles</Link>
-            <Link to="/about">About</Link>
-            <Link to={title.viewer.signedIn ? "/profile" : "/auth"}>{title.viewer.signedIn ? "Profile" : "Sign in"}</Link>
-          </div>
-        <ThemeToggle /></nav>
-      </header>
       <main className={styles.main}>
         <Link to="/search-titles" search={{ q: "", title: "", author: "", genres: "", includeExternal: false }} className={styles.back}>← Back to catalog</Link>
         <div className={styles.detail}>

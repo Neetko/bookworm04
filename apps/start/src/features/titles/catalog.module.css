@@ -134,3 +134,20 @@
 .postActions>span{display:grid;width:32px;height:32px;place-items:center}
 
 @media(max-width:760px){.socialSection{margin-top:38px}.socialTabs{display:flex}.socialTabs button{flex:1}.socialCard>h2{padding-inline:18px}.socialPanel{padding:19px 18px}.discussionComposer,.lockedComposer{padding:18px}.composerFooter{align-items:stretch;flex-direction:column}.composerFooter .actionButton{width:100%}.discussionPost{grid-template-columns:1fr;min-height:0}.discussionPost aside{align-items:center;display:grid;grid-template-columns:52px minmax(0,1fr);column-gap:13px;border-right:0;border-bottom:1px solid var(--bw-border);text-align:left;padding:14px 17px}.discussionPost aside>img,.avatarFallback{grid-row:1/4;width:48px;height:48px;border-width:2px}.discussionPost aside>.profileLink{margin-top:0}.roleBadge,.joinedDate{justify-self:start;margin-top:3px}.profileRule{display:none}.discussionBody{min-height:230px;padding:19px 18px 46px}}
+
+.suggestions {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid var(--bw-border);
+  background: var(--bw-popover);
+}
+.suggestions a {
+  display: block;
+  padding: 8px 10px;
+  color: var(--bw-text);
+  text-decoration: none;
+}
+.suggestions a:hover, .suggestions a:focus-visible { background: var(--bw-card); }

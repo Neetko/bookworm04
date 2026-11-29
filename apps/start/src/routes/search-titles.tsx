@@ -1,12 +1,11 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router"
-import { useState, type FormEvent } from "react"
-import { GENRES, normalizeCatalogSearch, type Genre } from "../features/titles/catalog"
+import { createFileRoute, getRouteApi, Link, useNavigate } from "@tanstack/react-router"
+import { useEffect, useState, type FormEvent } from "react"
+import { GENRES, normalizeCatalogSearch, normalizeGenres, type CatalogSearch, type Genre } from "../features/titles/catalog"
 import { getCatalogSearchPage } from "../features/titles/catalog.functions"
 import type { ExternalCatalogTitle } from "../features/titles/external.server"
 import styles from "../features/titles/catalog.module.css"
 import externalStyles from "../features/titles/external-catalog.module.css"
 import { BookCover } from "../components/book-cover"
-import { ThemeToggle } from "../components/theme-toggle"
 
 export const Route = createFileRoute("/search-titles")({
   validateSearch: (search) => normalizeCatalogSearch(search),
@@ -19,39 +18,115 @@ export const Route = createFileRoute("/search-titles")({
   component: SearchTitlesPage,
 })
 
-function SearchTitlesPage() {
-  const search = Route.useSearch()
-  const { titles, external } = Route.useLoaderData()
-  const navigate = useNavigate()
-  const active = Boolean(search.q || search.title || search.author || search.genres)
+const rootRoute = getRouteApi("__root__")
+type Suggestion = { id: string; title: string; author: string }
 
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const form = new FormData(event.currentTarget)
+function CatalogSearchForm({ search, canSearchExternal }: { search: CatalogSearch; canSearchExternal: boolean }) {
+  const navigate = useNavigate({ from: Route.fullPath })
+  const initialTitle = search.title || search.q
+  const [title, setTitle] = useState(initialTitle)
+  const [author, setAuthor] = useState(search.author)
+  const [genres, setGenres] = useState(() => normalizeGenres(search.genres))
+  const [includeExternal, setIncludeExternal] = useState(search.includeExternal && canSearchExternal)
+  const [showSuggestions, setShowSuggestions] = useState(false)
+  const [matches, setMatches] = useState<{ key: string; results: Suggestion[] }>()
+  const params = new URLSearchParams()
+  if (title.trim()) params.set("title", title.trim())
+  if (author.trim()) params.set("author", author.trim())
+  if (!includeExternal && genres.length) params.set("genres", genres.join(","))
+  const lookup = params.toString()
+  const showLookup = showSuggestions && Boolean(title.trim() || author.trim())
+    && (title.trim() !== initialTitle || author.trim() !== search.author)
+  const suggestions = showLookup && matches?.key === lookup ? matches.results : []
+
+  useEffect(() => {
+    if (!showLookup) return
+    const controller = new AbortController()
+    const timer = window.setTimeout(async () => {
+      try {
+        const response = await fetch(`/api/track-reading/suggestions?${lookup}`, { signal: controller.signal })
+        if (!response.ok) return
+        const { results }: { results: Suggestion[] } = await response.json()
+        if (!controller.signal.aborted) setMatches({ key: lookup, results })
+      } catch {
+        // The main search remains available if suggestions cannot load.
+      }
+    }, 200)
+    return () => {
+      window.clearTimeout(timer)
+      controller.abort()
+    }
+  }, [lookup, showLookup])
+
+  function runSearch(external: boolean, selectedGenres = genres) {
+    setShowSuggestions(false)
     void navigate({
       to: "/search-titles",
-      search: normalizeCatalogSearch({
-        title: form.get("title"),
-        author: form.get("author"),
-        genres: form.getAll("genre").join(","),
-        includeExternal: form.get("includeExternal") === "1",
-      }),
+      search: normalizeCatalogSearch({ title, author, genres: external ? "" : selectedGenres.join(","), includeExternal: external }),
     })
   }
 
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    runSearch(includeExternal)
+  }
+
+  function toggleGenre(genre: Genre) {
+    const next = genres.includes(genre) ? genres.filter((value) => value !== genre) : [...genres, genre]
+    setGenres(next)
+    if (!title.trim() && !author.trim()) runSearch(false, next)
+  }
+
+  return (
+    <form
+      className={styles.searchForm}
+      onSubmit={submit}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setShowSuggestions(false)
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") setShowSuggestions(false)
+      }}
+    >
+      <div className={styles.fields}>
+        <label>Title<input name="title" type="search" maxLength={100} value={title} placeholder="Search by title" onFocus={() => setShowSuggestions(true)} onChange={(event) => { setTitle(event.target.value); setShowSuggestions(true) }} /></label>
+        <label>Author<input name="author" type="search" maxLength={100} value={author} placeholder="Search by author" onFocus={() => setShowSuggestions(true)} onChange={(event) => { setAuthor(event.target.value); setShowSuggestions(true) }} /></label>
+      </div>
+      {suggestions.length > 0 && <ul className={styles.suggestions} aria-label="Suggested titles">
+        {suggestions.map((suggestion) => <li key={suggestion.id}>
+          <Link to="/titles/$id" params={{ id: suggestion.id }}>{suggestion.title} · {suggestion.author}</Link>
+        </li>)}
+      </ul>}
+      <fieldset className={styles.genres} disabled={includeExternal}>
+        <legend>Genres</legend>
+        {GENRES.map((genre) => (
+          <label className={styles.genreOption} data-genre={genre} key={genre}>
+            <input type="checkbox" name="genre" value={genre} checked={genres.includes(genre)} onChange={() => toggleGenre(genre)} />
+            <span>{genre}</span>
+          </label>
+        ))}
+      </fieldset>
+      <label className={externalStyles.externalToggle}>
+        <input type="checkbox" name="includeExternal" checked={includeExternal} disabled={!canSearchExternal} onChange={(event) => {
+          const checked = event.target.checked
+          setIncludeExternal(checked)
+          if (title.trim() || author.trim() || search.includeExternal || search.genres) runSearch(checked)
+        }} />
+        Include Google Books results{canSearchExternal ? "" : " (sign-in required)"}
+      </label>
+      <button className={styles.submit} type="submit">Search catalog</button>
+    </form>
+  )
+}
+
+function SearchTitlesPage() {
+  const search = Route.useSearch()
+  const viewer = rootRoute.useLoaderData()
+  const { titles, external } = Route.useLoaderData()
+  const active = Boolean(search.q || search.title || search.author || search.genres)
+
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <nav className={styles.nav} aria-label="Primary navigation">
-          <Link to="/" className={styles.brand}>BOOKWORM</Link>
-          <div className={styles.navLinks}>
-            <Link to="/search-titles" search={{ q: "", title: "", author: "", genres: "", includeExternal: false }}>Search Titles</Link>
-            <Link to="/about">About</Link>
-            <ThemeToggle />
-            <Link to="/auth">Sign in</Link>
-          </div>
-        </nav>
-      </header>
       <main className={styles.main}>
         <div className={styles.heading}>
           <p className={styles.eyebrow}>Find your next read</p>
@@ -59,26 +134,11 @@ function SearchTitlesPage() {
           <p>Browse the local Bookworm catalog by title, author, or genre.</p>
         </div>
 
-        <form key={`${search.q}:${search.title}:${search.author}:${search.genres}:${search.includeExternal}`} onSubmit={submit} className={styles.searchForm}>
-          <div className={styles.fields}>
-            <label>Title<input name="title" type="search" maxLength={100} defaultValue={search.title || search.q} placeholder="Search by title" /></label>
-            <label>Author<input name="author" type="search" maxLength={100} defaultValue={search.author} placeholder="Search by author" /></label>
-          </div>
-          <fieldset className={styles.genres}>
-            <legend>Genres</legend>
-            {GENRES.map((genre) => (
-              <label className={styles.genreOption} data-genre={genre} key={genre}>
-                <input type="checkbox" name="genre" value={genre} defaultChecked={search.genres.split(",").includes(genre)} />
-                <span>{genre}</span>
-              </label>
-            ))}
-          </fieldset>
-          <label className={externalStyles.externalToggle}>
-            <input type="checkbox" name="includeExternal" value="1" defaultChecked={search.includeExternal} />
-            Include Google Books results (sign-in required)
-          </label>
-          <button className={styles.submit} type="submit">Search catalog</button>
-        </form>
+        <CatalogSearchForm
+          key={JSON.stringify(search)}
+          search={search}
+          canSearchExternal={Boolean(viewer)}
+        />
 
         {external.status === "signed-out" ? <p className={styles.notice}>Sign in to search Google Books and submit new titles.</p> : null}
         {external.status === "query-required" ? <p className={styles.notice}>Enter a title or author to search Google Books.</p> : null}
@@ -129,11 +189,15 @@ function ExternalTitleCard({ title }: { title: ExternalCatalogTitle }) {
   async function submit() {
     if (!genres.length) { setFeedback("Choose at least one genre."); return }
     setBusy(true); setFeedback("")
-    const response = await fetch("/api/titles/external", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ volumeId: title.volumeId, genres }) })
-    const body = await response.json().catch(() => null) as { titleId?: string; error?: string } | null
-    setBusy(false)
-    if (!response.ok) { setFeedback(body?.error ?? "Could not submit this title."); return }
-    setFeedback("Submitted for staff review.")
+    try {
+      const response = await fetch("/api/titles/external", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ volumeId: title.volumeId, genres }) })
+      const body = await response.json().catch(() => null) as { error?: string } | null
+      setFeedback(response.ok ? "Submitted for staff review." : body?.error ?? "Could not submit this title.")
+    } catch {
+      setFeedback("Could not submit this title.")
+    } finally {
+      setBusy(false)
+    }
   }
 
   return <article className={externalStyles.externalCard}>
