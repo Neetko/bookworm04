@@ -47,11 +47,13 @@ import { Route as ApiProfileListsRouteImport } from './routes/api.profile.lists'
 import { Route as ApiStaffMfaRouteImport } from './routes/api.staff.mfa'
 import { Route as ApiStaffRolesRouteImport } from './routes/api.staff.roles'
 import { Route as ApiStaffSuggestionsRouteImport } from './routes/api.staff.suggestions'
+import { Route as ApiStaffTitleDuplicateReportsRouteImport } from './routes/api.staff.title-duplicate-reports'
 import { Route as ApiTitlesExternalRouteImport } from './routes/api.titles.external'
 import { Route as ApiTrackReadingSuggestionsRouteImport } from './routes/api.track-reading.suggestions'
 import { Route as CommunityClubsIdRouteImport } from './routes/community_.clubs.$id'
 import { Route as ApiClubsIdAvatarRouteImport } from './routes/api.clubs.$id.avatar'
 import { Route as ApiClubsIdWorksRouteImport } from './routes/api.clubs.$id.works'
+import { Route as ApiTitlesIdDuplicateReportRouteImport } from './routes/api.titles.$id.duplicate-report'
 import { Route as ApiTitlesIdReadingRouteImport } from './routes/api.titles.$id.reading'
 import { Route as ApiTitlesIdSocialRouteImport } from './routes/api.titles.$id.social'
 import { Route as ApiUsersIdFollowRouteImport } from './routes/api.users.$id.follow'
@@ -252,6 +254,12 @@ const ApiStaffSuggestionsRoute = ApiStaffSuggestionsRouteImport.update({
   path: '/api/staff/suggestions',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiStaffTitleDuplicateReportsRoute =
+  ApiStaffTitleDuplicateReportsRouteImport.update({
+    id: '/api/staff/title-duplicate-reports',
+    path: '/api/staff/title-duplicate-reports',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiTitlesExternalRoute = ApiTitlesExternalRouteImport.update({
   id: '/api/titles/external',
   path: '/api/titles/external',
@@ -278,6 +286,12 @@ const ApiClubsIdWorksRoute = ApiClubsIdWorksRouteImport.update({
   path: '/works',
   getParentRoute: () => ApiClubsIdRoute,
 } as any)
+const ApiTitlesIdDuplicateReportRoute =
+  ApiTitlesIdDuplicateReportRouteImport.update({
+    id: '/api/titles/$id/duplicate-report',
+    path: '/api/titles/$id/duplicate-report',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiTitlesIdReadingRoute = ApiTitlesIdReadingRouteImport.update({
   id: '/api/titles/$id/reading',
   path: '/api/titles/$id/reading',
@@ -361,11 +375,13 @@ export interface FileRoutesByFullPath {
   '/api/staff/mfa': typeof ApiStaffMfaRoute
   '/api/staff/roles': typeof ApiStaffRolesRoute
   '/api/staff/suggestions': typeof ApiStaffSuggestionsRoute
+  '/api/staff/title-duplicate-reports': typeof ApiStaffTitleDuplicateReportsRoute
   '/api/titles/external': typeof ApiTitlesExternalRoute
   '/api/track-reading/suggestions': typeof ApiTrackReadingSuggestionsRoute
   '/community/clubs/$id': typeof CommunityClubsIdRoute
   '/api/clubs/$id/avatar': typeof ApiClubsIdAvatarRoute
   '/api/clubs/$id/works': typeof ApiClubsIdWorksRouteWithChildren
+  '/api/titles/$id/duplicate-report': typeof ApiTitlesIdDuplicateReportRoute
   '/api/titles/$id/reading': typeof ApiTitlesIdReadingRoute
   '/api/titles/$id/social': typeof ApiTitlesIdSocialRoute
   '/api/users/$id/follow': typeof ApiUsersIdFollowRoute
@@ -414,11 +430,13 @@ export interface FileRoutesByTo {
   '/api/staff/mfa': typeof ApiStaffMfaRoute
   '/api/staff/roles': typeof ApiStaffRolesRoute
   '/api/staff/suggestions': typeof ApiStaffSuggestionsRoute
+  '/api/staff/title-duplicate-reports': typeof ApiStaffTitleDuplicateReportsRoute
   '/api/titles/external': typeof ApiTitlesExternalRoute
   '/api/track-reading/suggestions': typeof ApiTrackReadingSuggestionsRoute
   '/community/clubs/$id': typeof CommunityClubsIdRoute
   '/api/clubs/$id/avatar': typeof ApiClubsIdAvatarRoute
   '/api/clubs/$id/works': typeof ApiClubsIdWorksRouteWithChildren
+  '/api/titles/$id/duplicate-report': typeof ApiTitlesIdDuplicateReportRoute
   '/api/titles/$id/reading': typeof ApiTitlesIdReadingRoute
   '/api/titles/$id/social': typeof ApiTitlesIdSocialRoute
   '/api/users/$id/follow': typeof ApiUsersIdFollowRoute
@@ -468,11 +486,13 @@ export interface FileRoutesById {
   '/api/staff/mfa': typeof ApiStaffMfaRoute
   '/api/staff/roles': typeof ApiStaffRolesRoute
   '/api/staff/suggestions': typeof ApiStaffSuggestionsRoute
+  '/api/staff/title-duplicate-reports': typeof ApiStaffTitleDuplicateReportsRoute
   '/api/titles/external': typeof ApiTitlesExternalRoute
   '/api/track-reading/suggestions': typeof ApiTrackReadingSuggestionsRoute
   '/community_/clubs/$id': typeof CommunityClubsIdRoute
   '/api/clubs/$id/avatar': typeof ApiClubsIdAvatarRoute
   '/api/clubs/$id/works': typeof ApiClubsIdWorksRouteWithChildren
+  '/api/titles/$id/duplicate-report': typeof ApiTitlesIdDuplicateReportRoute
   '/api/titles/$id/reading': typeof ApiTitlesIdReadingRoute
   '/api/titles/$id/social': typeof ApiTitlesIdSocialRoute
   '/api/users/$id/follow': typeof ApiUsersIdFollowRoute
@@ -523,11 +543,13 @@ export interface FileRouteTypes {
     | '/api/staff/mfa'
     | '/api/staff/roles'
     | '/api/staff/suggestions'
+    | '/api/staff/title-duplicate-reports'
     | '/api/titles/external'
     | '/api/track-reading/suggestions'
     | '/community/clubs/$id'
     | '/api/clubs/$id/avatar'
     | '/api/clubs/$id/works'
+    | '/api/titles/$id/duplicate-report'
     | '/api/titles/$id/reading'
     | '/api/titles/$id/social'
     | '/api/users/$id/follow'
@@ -576,11 +598,13 @@ export interface FileRouteTypes {
     | '/api/staff/mfa'
     | '/api/staff/roles'
     | '/api/staff/suggestions'
+    | '/api/staff/title-duplicate-reports'
     | '/api/titles/external'
     | '/api/track-reading/suggestions'
     | '/community/clubs/$id'
     | '/api/clubs/$id/avatar'
     | '/api/clubs/$id/works'
+    | '/api/titles/$id/duplicate-report'
     | '/api/titles/$id/reading'
     | '/api/titles/$id/social'
     | '/api/users/$id/follow'
@@ -629,11 +653,13 @@ export interface FileRouteTypes {
     | '/api/staff/mfa'
     | '/api/staff/roles'
     | '/api/staff/suggestions'
+    | '/api/staff/title-duplicate-reports'
     | '/api/titles/external'
     | '/api/track-reading/suggestions'
     | '/community_/clubs/$id'
     | '/api/clubs/$id/avatar'
     | '/api/clubs/$id/works'
+    | '/api/titles/$id/duplicate-report'
     | '/api/titles/$id/reading'
     | '/api/titles/$id/social'
     | '/api/users/$id/follow'
@@ -673,9 +699,11 @@ export interface RootRouteChildren {
   ApiStaffMfaRoute: typeof ApiStaffMfaRoute
   ApiStaffRolesRoute: typeof ApiStaffRolesRoute
   ApiStaffSuggestionsRoute: typeof ApiStaffSuggestionsRoute
+  ApiStaffTitleDuplicateReportsRoute: typeof ApiStaffTitleDuplicateReportsRoute
   ApiTitlesExternalRoute: typeof ApiTitlesExternalRoute
   ApiTrackReadingSuggestionsRoute: typeof ApiTrackReadingSuggestionsRoute
   CommunityClubsIdRoute: typeof CommunityClubsIdRoute
+  ApiTitlesIdDuplicateReportRoute: typeof ApiTitlesIdDuplicateReportRoute
   ApiTitlesIdReadingRoute: typeof ApiTitlesIdReadingRoute
   ApiTitlesIdSocialRoute: typeof ApiTitlesIdSocialRoute
   ApiUsersIdFollowRoute: typeof ApiUsersIdFollowRoute
@@ -953,6 +981,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiStaffSuggestionsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/staff/title-duplicate-reports': {
+      id: '/api/staff/title-duplicate-reports'
+      path: '/api/staff/title-duplicate-reports'
+      fullPath: '/api/staff/title-duplicate-reports'
+      preLoaderRoute: typeof ApiStaffTitleDuplicateReportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/titles/external': {
       id: '/api/titles/external'
       path: '/api/titles/external'
@@ -987,6 +1022,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/clubs/$id/works'
       preLoaderRoute: typeof ApiClubsIdWorksRouteImport
       parentRoute: typeof ApiClubsIdRoute
+    }
+    '/api/titles/$id/duplicate-report': {
+      id: '/api/titles/$id/duplicate-report'
+      path: '/api/titles/$id/duplicate-report'
+      fullPath: '/api/titles/$id/duplicate-report'
+      preLoaderRoute: typeof ApiTitlesIdDuplicateReportRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/titles/$id/reading': {
       id: '/api/titles/$id/reading'
@@ -1186,9 +1228,11 @@ const rootRouteChildren: RootRouteChildren = {
   ApiStaffMfaRoute: ApiStaffMfaRoute,
   ApiStaffRolesRoute: ApiStaffRolesRoute,
   ApiStaffSuggestionsRoute: ApiStaffSuggestionsRoute,
+  ApiStaffTitleDuplicateReportsRoute: ApiStaffTitleDuplicateReportsRoute,
   ApiTitlesExternalRoute: ApiTitlesExternalRoute,
   ApiTrackReadingSuggestionsRoute: ApiTrackReadingSuggestionsRoute,
   CommunityClubsIdRoute: CommunityClubsIdRoute,
+  ApiTitlesIdDuplicateReportRoute: ApiTitlesIdDuplicateReportRoute,
   ApiTitlesIdReadingRoute: ApiTitlesIdReadingRoute,
   ApiTitlesIdSocialRoute: ApiTitlesIdSocialRoute,
   ApiUsersIdFollowRoute: ApiUsersIdFollowRoute,

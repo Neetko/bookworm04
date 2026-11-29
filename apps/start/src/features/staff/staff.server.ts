@@ -86,3 +86,25 @@ export async function handleSuggestionReview(request: Request) {
   ])
   return titleResult.error || suggestionResult.error ? json({ error: "Could not approve suggestion" }, 500) : json({ success: true })
 }
+
+export async function handleTitleDuplicateReportReview(request: Request) {
+  const actor = await staff()
+  if (!actor) return json({ error: "Staff verification required" }, 403)
+
+  const body = await readBoundedJson(request, 512)
+  if (!body.ok) return json({ error: body.error }, body.status)
+  const review = z.object({ reportId: uuid, action: z.enum(["confirm", "dismiss"]) }).strict().safeParse(body.value)
+  if (!review.success) return json({ error: "Invalid review" }, 400)
+
+  const admin = createAdminSupabaseClient()
+  if (!admin) return json({ error: "Review service is not configured" }, 503)
+
+  const { data, error } = await admin.from("title_duplicate_reports").update({
+    status: review.data.action === "confirm" ? "approved" : "dismissed",
+    reviewed_at: new Date().toISOString(),
+    reviewed_by_profile_id: actor.profileId,
+  }).eq("id", review.data.reportId).eq("status", "pending").select("id").maybeSingle()
+  if (error) return json({ error: "Could not review the duplicate report" }, 500)
+  if (!data) return json({ error: "This report is no longer pending" }, 409)
+  return json({ success: true })
+}

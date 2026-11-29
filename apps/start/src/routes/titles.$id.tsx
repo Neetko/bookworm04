@@ -5,6 +5,7 @@ import type { CatalogDetail } from "../features/titles/catalog"
 import styles from "../features/titles/catalog.module.css"
 import { BookCover } from "../components/book-cover"
 import { TitleSocial } from "../features/titles/title-social"
+import { DuplicateReportDialog } from "../features/titles/duplicate-report-dialog"
 
 export const Route = createFileRoute("/titles/$id")({
   loader: ({ params }) => getTitleDetail({ data: { id: params.id } }),
@@ -172,6 +173,7 @@ function TitleActions({ title }: { title: CatalogDetail }) {
     <div className={styles.readingActions}>
       <ReadStatusButton title={title} />
       <ProgressDialog title={title} />
+      <DuplicateReportDialog key={title.id} title={title} signedIn={title.viewer.signedIn} />
     </div>
     <div className={styles.shopActions}>
       <span>Shop</span>

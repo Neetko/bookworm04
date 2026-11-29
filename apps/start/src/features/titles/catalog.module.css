@@ -49,6 +49,15 @@
 .progressSummary{padding:4px 7px;border-radius:99px;background:var(--bw-tint)}
 .modalBackdrop{position:fixed;z-index:1000;inset:0;display:grid;place-items:center;padding:20px;background:rgba(19,15,12,.74);backdrop-filter:blur(4px)}
 .progressDialog{width:min(540px,100%);max-height:calc(100vh - 40px);overflow:auto;box-sizing:border-box;background:var(--bw-popover);color:var(--bw-text);border:1px solid var(--bw-border);border-radius:8px;box-shadow:0 24px 70px rgba(0,0,0,.35);padding:25px}
+.duplicateDialog{width:min(540px,calc(100% - 24px))}
+.duplicateDialog::backdrop{background:rgba(0,0,0,.65)}
+.reportQuery{display:grid;gap:8px;font-size:14px}
+.reportQuery input{width:100%;box-sizing:border-box;border:1px solid var(--bw-border);border-radius:4px;background:var(--bw-background);color:var(--bw-text);font:inherit;padding:10px}
+.reportCandidates{display:grid;gap:10px;min-width:0;border:0;margin:0;padding:0;font-size:14px}
+.reportCandidates legend{font-weight:700;margin-bottom:8px}
+.reportCandidates div,.reportCandidates label{display:flex;align-items:baseline;gap:8px;overflow-wrap:anywhere}
+.reportCandidates div{justify-content:space-between}
+.reportCandidates a{color:var(--bw-primary);white-space:nowrap}
 .dialogHeader{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;padding-bottom:18px;border-bottom:1px solid var(--bw-border)}
 .dialogHeader h2{margin:3px 0 4px;font:400 31px "IM Fell English SC",Georgia,serif}
 .dialogHeader p:last-child{margin:0;color:var(--bw-muted);font-size:13px}
