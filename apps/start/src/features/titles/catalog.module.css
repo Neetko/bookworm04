@@ -15,7 +15,12 @@
 .results {
   --books-per-shelf: 2;
   --book-gap: clamp(0.75rem, 2vw, 1.5rem);
-  --rail-height: clamp(0.875rem, 1.9vw, 1.375rem);
+  /* Pixel-art shelf: 8 art pixels tall, drawn at whole-pixel scale (2x, then 3x) so it stays crisp. */
+  --rail-height: 16px;
+  /* Contrast shelf: pale ledge on the dark theme, ink ledge on the light theme. */
+  --shelf-left: url("/shelves/dither-ledge/pale/left.svg");
+  --shelf-mid: url("/shelves/dither-ledge/pale/mid.svg");
+  --shelf-right: url("/shelves/dither-ledge/pale/right.svg");
   display: grid;
   grid-template-columns: repeat(var(--books-per-shelf), minmax(0, 1fr));
   gap: 2rem var(--book-gap);
@@ -28,15 +33,30 @@
 .cover img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
 .cover::after {
   position: absolute;
-  top: calc(100% - 1px);
+  /* Rail starts exactly at the cover's bottom edge so covers rest on it, never overlap it. */
+  top: 100%;
   inset-inline-start: -0.375rem;
   width: calc(100% * var(--books-per-shelf) + var(--book-gap) * (var(--books-per-shelf) - 1) + 0.75rem);
   height: var(--rail-height);
-  background: url("/shelves/walnut-bevel.svg") center / 100% 100% no-repeat;
+  /* Three-slice rail: fixed end caps, repeating middle clipped between them. */
+  padding-inline: calc(var(--rail-height) / 2);
+  background-image: var(--shelf-left), var(--shelf-right), var(--shelf-mid);
+  background-size: auto 100%;
+  background-position: left top, right top, left top;
+  background-repeat: no-repeat, no-repeat, repeat-x;
+  background-origin: border-box, border-box, content-box;
+  background-clip: border-box, border-box, content-box;
+  image-rendering: pixelated;
   pointer-events: none;
 }
 /* Equal cover widths align the bottoms, even when captions wrap differently. */
 @media (width < 640px) { .result:nth-child(2n + 1) .cover::after { content: ""; } }
+@media (width >= 640px) { .results { --rail-height: 24px; } }
+:global(:root[data-theme="light"]) .results {
+  --shelf-left: url("/shelves/dither-ledge/ink/left.svg");
+  --shelf-mid: url("/shelves/dither-ledge/ink/mid.svg");
+  --shelf-right: url("/shelves/dither-ledge/ink/right.svg");
+}
 @media (640px <= width < 896px) {
   .results { --books-per-shelf: 3; }
   .result:nth-child(3n + 1) .cover::after { content: ""; }
