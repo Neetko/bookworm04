@@ -60,7 +60,7 @@ function DiaryDetailPage() {
           </div>
           <div className={styles.detailProgress}>
             <div className={styles.progressRow}><span>Progress</span><strong>{entry.progressPercent}%</strong></div>
-            <div className={styles.bar}><span style={{ width: `${entry.progressPercent}%` }} /></div>
+            <progress className={styles.bar} max={100} value={entry.progressPercent} aria-label="Reading progress" />
             <p className={styles.measure}>{progressMeasure(entry)}</p>
           </div>
         </div>
