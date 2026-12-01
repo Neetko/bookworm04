@@ -1,7 +1,7 @@
 import { safePublicImageUrl } from "../../server/images.server"
 import { createRequestSupabaseClient } from "../../server/supabase.server"
 import { isGenre, normalizeGenres, type Genre } from "../titles/catalog"
-import { diaryNoteText } from "./content"
+import { diaryNote } from "./content"
 import { normalizeDiarySearch, type DiarySearch } from "./validation"
 
 type TitleJoin = {
@@ -33,6 +33,7 @@ export type DiaryEntry = {
   titleId: string
   entryDate: string
   noteText: string
+  noteHtml: string | null
   progressPercent: number
   currentPage: number | null
   totalPages: number | null
@@ -100,11 +101,13 @@ export async function loadDiary(searchInput: DiarySearch) {
   const allEntries: DiaryEntry[] = rawEntries.flatMap((row) => {
     const title = joinedTitle(row.title)
     if (!row.title_id || !title?.id) return []
+    const note = diaryNote(row.note_text, row.note_html)
     return [{
       id: row.id,
       titleId: row.title_id,
       entryDate: row.entry_date ?? row.created_at?.slice(0, 10) ?? "1970-01-01",
-      noteText: diaryNoteText(row.note_text, row.note_html),
+      noteText: note.text,
+      noteHtml: note.html,
       progressPercent: Math.max(0, Math.min(100, Number(row.progress_percent) || 0)),
       currentPage: row.current_page,
       totalPages: row.total_pages,

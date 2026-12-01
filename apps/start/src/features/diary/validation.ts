@@ -2,6 +2,7 @@ import { z } from "zod"
 import { normalizeGenres } from "../titles/catalog"
 
 export const MAX_DIARY_NOTE_LENGTH = 10_000
+export const MAX_DIARY_NOTE_HTML_LENGTH = 40_000
 
 export type DiaryFilter = "none" | "genre" | "author" | "title"
 
@@ -29,11 +30,13 @@ const progressWriteSchema = z.object({
   titleId: z.string().uuid(),
   progress: progressSchema,
   noteText: z.string().max(MAX_DIARY_NOTE_LENGTH).optional().default(""),
+  noteHtml: z.string().max(MAX_DIARY_NOTE_HTML_LENGTH).optional(),
 }).strict()
 
 const noteWriteSchema = z.object({
   entryId: z.string().uuid(),
   noteText: z.string().max(MAX_DIARY_NOTE_LENGTH),
+  noteHtml: z.string().max(MAX_DIARY_NOTE_HTML_LENGTH).optional(),
 }).strict()
 
 export type DiaryProgressWrite = z.infer<typeof progressWriteSchema>

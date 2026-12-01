@@ -1,11 +1,15 @@
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query"
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router"
-import { useState, type FormEvent } from "react"
+import { BookOpen } from "lucide-react"
+import { useState } from "react"
 import { formatDate } from "../features/date-format"
+import { progressMeasure } from "../features/diary/format"
 import { diaryQuery } from "../features/diary/queries"
 import { normalizeDiarySearch } from "../features/diary/validation"
+import { RichTextEditor } from "../features/titles/rich-text-editor"
 import styles from "../features/diary/diary.module.css"
 import { BookCover } from "../components/book-cover"
+import ui from "../components/bookworm-ui.module.css"
 
 export const Route = createFileRoute("/diary_/$id")({
   validateSearch: normalizeDiarySearch,
@@ -16,61 +20,103 @@ export const Route = createFileRoute("/diary_/$id")({
     if (!result.allEntries.some((entry) => entry.id === params.id)) throw notFound()
     return result
   },
-  head: ({ params }) => ({ meta: [{ title: `Diary entry ${params.id.slice(0, 8)} — Bookworm` }] }),
+  head: () => ({ meta: [{ title: "Diary entry | Bookworm" }] }),
   component: DiaryDetailPage,
-  notFoundComponent: () => <main className={styles.shell}><h1>Diary entry not found</h1><Link to="/diary" search={normalizeDiarySearch({})}>Back to diary</Link></main>,
+  notFoundComponent: () => <main className={`${styles.shell} ${styles.detailShell}`}><h1>Diary entry not found</h1><Link to="/diary" search={normalizeDiarySearch({})}>← Back to timeline</Link></main>,
 })
 
 function DiaryDetailPage() {
   const search = Route.useSearch()
   const { id } = Route.useParams()
   const { data } = useSuspenseQuery(diaryQuery(search))
-  const queryClient = useQueryClient()
-  const [editing, setEditing] = useState(false)
-  const [saving, setSaving] = useState(false)
-  const [feedback, setFeedback] = useState("")
   if (data.status !== "ok") return null
   const entry = data.allEntries.find((item) => item.id === id)
   if (!entry) return null
-  const entryId = entry.id
   const index = data.entries.findIndex((item) => item.id === id)
   const previous = index > 0 ? data.entries[index - 1] : null
   const next = index >= 0 && index < data.entries.length - 1 ? data.entries[index + 1] : null
 
-  async function saveNote(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
+  return <main className={`${styles.shell} ${styles.detailShell}`}>
+    <div className={styles.backRow}>
+      <Link to="/diary" search={search}>← Back to timeline</Link>
+      <div className={styles.navLinks}>
+        {previous && <Link to="/diary/$id" params={{ id: previous.id }} search={search}>← Previous</Link>}
+        {next && <Link to="/diary/$id" params={{ id: next.id }} search={search}>Next →</Link>}
+      </div>
+    </div>
+    <article className={styles.detail}>
+      <div className={styles.detailGrid}>
+        <div className={styles.detailCover}>
+          {entry.coverUrl
+            ? <BookCover src={entry.coverUrl} alt={entry.title} width="140" height="187" sizes="140px" />
+            : <span className={styles.coverFallback}><BookOpen size={32} aria-hidden="true" /></span>}
+        </div>
+        <div className={styles.detailInfo}>
+          <div>
+            <div className={styles.date}>{formatDate(entry.entryDate)}</div>
+            <h1>{entry.title}</h1>
+            <p className={styles.author}>{entry.author}</p>
+            {entry.genres.length > 0 && <div className={styles.badges}>{entry.genres.map((genre) => <span key={genre} data-genre={genre}>{genre}</span>)}</div>}
+          </div>
+          <div className={styles.detailProgress}>
+            <div className={styles.progressRow}><span>Progress</span><strong>{entry.progressPercent}%</strong></div>
+            <div className={styles.bar}><span style={{ width: `${entry.progressPercent}%` }} /></div>
+            <p className={styles.measure}>{progressMeasure(entry)}</p>
+          </div>
+        </div>
+      </div>
+      <div className={styles.detailNote}>
+        {entry.noteHtml
+          ? <div className={styles.noteContent} dangerouslySetInnerHTML={{ __html: entry.noteHtml }} />
+          : <p className={styles.muted}>No note for this entry.</p>}
+        <DiaryEntryEditor key={entry.id} entryId={entry.id} initialHtml={entry.noteHtml ?? ""} />
+      </div>
+    </article>
+  </main>
+}
+
+function DiaryEntryEditor({ entryId, initialHtml }: { entryId: string; initialHtml: string }) {
+  const queryClient = useQueryClient()
+  const [open, setOpen] = useState(false)
+  const [noteHtml, setNoteHtml] = useState(initialHtml)
+  const [noteText, setNoteText] = useState("")
+  const [saving, setSaving] = useState(false)
+  const [message, setMessage] = useState("")
+
+  async function save() {
     setSaving(true)
-    setFeedback("")
-    const form = new FormData(event.currentTarget)
+    setMessage("")
     try {
       const response = await fetch("/api/diary", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ entryId, noteText: String(form.get("noteText") ?? "") }),
+        body: JSON.stringify({ entryId, noteText, noteHtml }),
       })
       const body = await response.json().catch(() => null) as { error?: string } | null
-      if (!response.ok) throw new Error(body?.error ?? "Diary note could not be updated")
+      if (!response.ok) throw new Error(body?.error ?? "Failed to update entry")
       await queryClient.invalidateQueries({ queryKey: ["diary"] })
-      setEditing(false)
-      setFeedback("Diary note updated.")
+      setOpen(false)
+      setMessage("Entry updated.")
     } catch (error) {
-      setFeedback(error instanceof Error ? error.message : "Diary note could not be updated")
+      setMessage(error instanceof Error ? error.message : "Failed to update entry")
     } finally {
       setSaving(false)
     }
   }
 
-  const measure = entry.progressMode === "audiobook"
-    ? `${entry.minutesListened ?? 0} / ${entry.totalMinutes ?? 0} min`
-    : `${entry.currentPage ?? 0} / ${entry.totalPages ?? 0} pages`
-  return <main className={styles.shell}>
-    <article className={styles.detail}>
-      <div className={styles.backRow}><Link to="/diary" search={search}>← Back to diary</Link><div className={styles.navLinks}>{previous && <Link to="/diary/$id" params={{ id: previous.id }} search={search}>← Previous</Link>}{next && <Link to="/diary/$id" params={{ id: next.id }} search={search}>Next →</Link>}</div></div>
-      <div className={styles.detailGrid}>{entry.coverUrl ? <BookCover className={styles.detailCover} src={entry.coverUrl} alt="" width="150" height="225" sizes="150px" /> : <span className={`${styles.detailCover} ${styles.coverFallback}`}>{entry.title.slice(0, 1)}</span>}<div><p className={styles.date}>{formatDate(entry.entryDate)}</p><h1>{entry.title}</h1><p className={styles.author}>{entry.author}</p>{entry.genres.length > 0 && <div className={styles.genres}>{entry.genres.map((genre) => <span key={genre}>{genre}</span>)}</div>}<div className={styles.detailProgress}><progress className={styles.progress} max={100} value={entry.progressPercent} aria-label="Reading progress" /><div className={styles.progressMeta}><span>{measure}</span><strong>{entry.progressPercent}%</strong></div></div></div></div>
-      <div className={styles.detailNote}>{entry.noteText || "No note for this entry."}</div>
-      <div className={styles.actions}><button className={styles.button} type="button" onClick={() => { setEditing((value) => !value); setFeedback("") }}>{editing ? "Close editor" : "Edit note"}</button></div>
-      {editing && <form className={styles.editor} onSubmit={saveNote}><label>Diary note<textarea name="noteText" defaultValue={entry.noteText} maxLength={10_000} rows={8} /></label><div className={styles.actions}><button className={styles.button} type="submit" disabled={saving}>{saving ? "Saving…" : "Save changes"}</button><button className={styles.button} type="button" onClick={() => setEditing(false)} disabled={saving}>Cancel</button></div></form>}
-      {feedback && <p className={styles.feedback} role="status">{feedback}</p>}
-    </article>
-  </main>
+  return <>
+    <button className={styles.editorToggle} type="button" onClick={() => { setOpen((value) => !value); setNoteHtml(initialHtml); setMessage("") }}>
+      {open ? "Close editor" : "Edit entry"}
+    </button>
+    {open && <div className={styles.editor}>
+      <span id="diary-note-label">Diary note</span>
+      <RichTextEditor label="Diary note" value={noteHtml} placeholder="Write your diary note..." disabled={saving}
+        onChange={(html, text) => { setNoteHtml(html); setNoteText(text) }} />
+      <div className={ui.footer}>
+        <button className={`${ui.button} ${ui.outline}`} type="button" onClick={() => setOpen(false)} disabled={saving}>Cancel</button>
+        <button className={ui.button} type="button" onClick={save} disabled={saving}>{saving ? "Saving…" : "Save changes"}</button>
+      </div>
+    </div>}
+    {message && <p className={styles.muted} role="status">{message}</p>}
+  </>
 }

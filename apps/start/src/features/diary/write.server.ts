@@ -2,7 +2,7 @@ import { readBoundedJson } from "../../server/bounded-json.server"
 import { createAdminSupabaseClient } from "../../server/supabase-admin.server"
 import { createRequestSupabaseClient } from "../../server/supabase.server"
 import { isGenre, normalizeGenres, type Genre } from "../titles/catalog"
-import { diaryNoteHtml, diaryNoteText } from "./content"
+import { diaryNote } from "./content"
 import { parseDiaryNoteWrite, parseDiaryProgressWrite } from "./validation"
 
 const maxRequestBytes = 64_000
@@ -193,8 +193,8 @@ export async function handleDiaryProgress(request: Request): Promise<Response> {
     .select("id").eq("user_profile_id", profileId).eq("title_id", parsed.titleId)
     .eq("entry_date", today).order("created_at", { ascending: false }).limit(1).maybeSingle()
   if (existingError) return json({ error: "Could not save diary entry" }, 500)
-  const noteText = diaryNoteText(parsed.noteText)
-  const noteFields = noteText ? { note_text: noteText, note_html: diaryNoteHtml(noteText) } : {}
+  const note = diaryNote(parsed.noteText, parsed.noteHtml)
+  const noteFields = note.text ? { note_text: note.text, note_html: note.html } : {}
   const entryValues = {
     ...values,
     ...noteFields,
@@ -210,8 +210,8 @@ export async function handleDiaryProgress(request: Request): Promise<Response> {
       user_profile_id: profileId,
       title_id: parsed.titleId,
       entry_date: today,
-      note_text: noteText || null,
-      note_html: diaryNoteHtml(noteText),
+      note_text: note.text || null,
+      note_html: note.html,
     }).select("id").single()
   if (entryWrite.error || !entryWrite.data) return json({ error: "Could not save diary entry" }, 500)
 
@@ -238,9 +238,9 @@ export async function handleDiaryNoteUpdate(request: Request): Promise<Response>
   const identity = await getIdentity()
   if (!identity) return json({ error: "Unauthorized" }, 401)
   const { supabase, profileId } = identity
-  const noteText = diaryNoteText(parsed.noteText)
+  const note = diaryNote(parsed.noteText, parsed.noteHtml)
   const { data, error } = await supabase.from("reading_diary_entries")
-    .update({ note_text: noteText || null, note_html: diaryNoteHtml(noteText) })
+    .update({ note_text: note.text || null, note_html: note.html })
     .eq("id", parsed.entryId).eq("user_profile_id", profileId).select("id").maybeSingle()
   if (error) return json({ error: "Could not update diary entry" }, 500)
   if (!data) return json({ error: "Diary entry not found" }, 404)
