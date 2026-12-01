@@ -7,6 +7,8 @@ export const titles = pgTable("titles", {
   author: text("author").notNull(),
   description: text("description"),
   coverImageUrl: text("cover_image_url"),
+  coverSource: text("cover_source"),
+  coverCheckedAt: timestamp("cover_checked_at", { withTimezone: true }),
   genre: text("genre").array(),
   workId: text("work_id"),
   isbnList: jsonb("isbn_list"),

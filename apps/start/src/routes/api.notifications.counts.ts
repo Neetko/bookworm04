@@ -1,9 +1,10 @@
+import { methodNotAllowed } from "../server/method-not-allowed.server"
 import { createFileRoute } from "@tanstack/react-router"
 import { loadUnreadCounts } from "../features/notifications/service.server"
 
 export const Route = createFileRoute("/api/notifications/counts")({
   server: {
-    handlers: {
+    handlers: { ANY: methodNotAllowed,
       GET: async () => {
         try {
           const result = await loadUnreadCounts()

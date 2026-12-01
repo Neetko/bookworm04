@@ -21,7 +21,7 @@ function hasExpectedSignature(input: Buffer, contentType: string): boolean {
     && (input.toString("ascii", 0, 6) === "GIF87a" || input.toString("ascii", 0, 6) === "GIF89a")
 }
 
-let sharpPromise: Promise<any> | null = null
+let sharpPromise: Promise<typeof import("sharp")> | null = null
 
 async function getSharp() {
   if (!sharpPromise) sharpPromise = import("sharp")

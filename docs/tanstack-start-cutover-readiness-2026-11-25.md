@@ -1,5 +1,10 @@
 # TanStack Start cutover readiness — updated 27 November 2026
 
+> **Corrections, 1 December 2026** (see [post-migration audit](post-migration-audit-2026-12-01.md)):
+> - The "browser and local RLS" release gate below ran against the **Next** app, not Start. Playwright started `pnpm dev` at the repository root. The database-policy specs were valid; the UI journeys were not evidence for Start. Since 1 December, all journeys run against the Start production build.
+> - An external Google Books submission creates a **publicly visible** canonical `titles` row immediately. Staff review governs genres, work matching, and cover selection, not whether the title is published.
+> - The Next rollback implementation was removed from the repository on 1 December. Rollback now means promoting the previous Vercel deployment.
+
 ## Current state
 
 The application route conversion is complete in `apps/start`. Every public, authenticated, club, writer, messaging, diary, notification, profile, moderator, and suggestion-review route has a TanStack Start equivalent. External Google Books search and reviewed catalog submission are also implemented. The old Next application remains in the repository only as a short-term rollback target.

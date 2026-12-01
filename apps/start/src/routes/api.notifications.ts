@@ -1,3 +1,4 @@
+import { methodNotAllowed } from "../server/method-not-allowed.server"
 import { createFileRoute } from "@tanstack/react-router"
 import { loadNotificationPage } from "../features/notifications/service.server"
 import { parseNotificationCursor } from "../features/notifications/validation"
@@ -5,7 +6,7 @@ import { handleNotificationRead } from "../features/notifications/write.server"
 
 export const Route = createFileRoute("/api/notifications")({
   server: {
-    handlers: {
+    handlers: { ANY: methodNotAllowed,
       GET: async ({ request }) => {
         try {
           const search = new URL(request.url).searchParams

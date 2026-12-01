@@ -1,5 +1,8 @@
 import { createServerFn } from "@tanstack/react-start"
+import { localPasswordAuthEnabled } from "../../server/local-auth.server"
 import { createRequestSupabaseClient } from "../../server/supabase.server"
+
+export const getAuthOptions = createServerFn({ method: "GET" }).handler(async () => ({ localPassword: localPasswordAuthEnabled() }))
 
 export const getAuthStatus = createServerFn({ method: "GET" }).handler(async () => {
   const supabase = createRequestSupabaseClient()

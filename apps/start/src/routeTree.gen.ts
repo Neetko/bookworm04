@@ -36,6 +36,7 @@ import { Route as TitlesIdRouteImport } from './routes/titles.$id'
 import { Route as UsersUsernameRouteImport } from './routes/users.$username'
 import { Route as ApiAuthGoogleRouteImport } from './routes/api.auth.google'
 import { Route as ApiAuthLogoutRouteImport } from './routes/api.auth.logout'
+import { Route as ApiAuthPasswordRouteImport } from './routes/api.auth.password'
 import { Route as ApiClubsIdRouteImport } from './routes/api.clubs.$id'
 import { Route as ApiMessagesIdRouteImport } from './routes/api.messages.$id'
 import { Route as ApiMessagesRecipientsRouteImport } from './routes/api.messages.recipients'
@@ -196,6 +197,11 @@ const ApiAuthGoogleRoute = ApiAuthGoogleRouteImport.update({
 const ApiAuthLogoutRoute = ApiAuthLogoutRouteImport.update({
   id: '/api/auth/logout',
   path: '/api/auth/logout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthPasswordRoute = ApiAuthPasswordRouteImport.update({
+  id: '/api/auth/password',
+  path: '/api/auth/password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiClubsIdRoute = ApiClubsIdRouteImport.update({
@@ -364,6 +370,7 @@ export interface FileRoutesByFullPath {
   '/users/$username': typeof UsersUsernameRoute
   '/api/auth/google': typeof ApiAuthGoogleRoute
   '/api/auth/logout': typeof ApiAuthLogoutRoute
+  '/api/auth/password': typeof ApiAuthPasswordRoute
   '/api/clubs/$id': typeof ApiClubsIdRouteWithChildren
   '/api/messages/$id': typeof ApiMessagesIdRoute
   '/api/messages/recipients': typeof ApiMessagesRecipientsRoute
@@ -419,6 +426,7 @@ export interface FileRoutesByTo {
   '/users/$username': typeof UsersUsernameRoute
   '/api/auth/google': typeof ApiAuthGoogleRoute
   '/api/auth/logout': typeof ApiAuthLogoutRoute
+  '/api/auth/password': typeof ApiAuthPasswordRoute
   '/api/clubs/$id': typeof ApiClubsIdRouteWithChildren
   '/api/messages/$id': typeof ApiMessagesIdRoute
   '/api/messages/recipients': typeof ApiMessagesRecipientsRoute
@@ -475,6 +483,7 @@ export interface FileRoutesById {
   '/users/$username': typeof UsersUsernameRoute
   '/api/auth/google': typeof ApiAuthGoogleRoute
   '/api/auth/logout': typeof ApiAuthLogoutRoute
+  '/api/auth/password': typeof ApiAuthPasswordRoute
   '/api/clubs/$id': typeof ApiClubsIdRouteWithChildren
   '/api/messages/$id': typeof ApiMessagesIdRoute
   '/api/messages/recipients': typeof ApiMessagesRecipientsRoute
@@ -532,6 +541,7 @@ export interface FileRouteTypes {
     | '/users/$username'
     | '/api/auth/google'
     | '/api/auth/logout'
+    | '/api/auth/password'
     | '/api/clubs/$id'
     | '/api/messages/$id'
     | '/api/messages/recipients'
@@ -587,6 +597,7 @@ export interface FileRouteTypes {
     | '/users/$username'
     | '/api/auth/google'
     | '/api/auth/logout'
+    | '/api/auth/password'
     | '/api/clubs/$id'
     | '/api/messages/$id'
     | '/api/messages/recipients'
@@ -642,6 +653,7 @@ export interface FileRouteTypes {
     | '/users/$username'
     | '/api/auth/google'
     | '/api/auth/logout'
+    | '/api/auth/password'
     | '/api/clubs/$id'
     | '/api/messages/$id'
     | '/api/messages/recipients'
@@ -697,6 +709,7 @@ export interface RootRouteChildren {
   UsersUsernameRoute: typeof UsersUsernameRoute
   ApiAuthGoogleRoute: typeof ApiAuthGoogleRoute
   ApiAuthLogoutRoute: typeof ApiAuthLogoutRoute
+  ApiAuthPasswordRoute: typeof ApiAuthPasswordRoute
   ApiOnboardingCompleteRoute: typeof ApiOnboardingCompleteRoute
   ApiStaffMfaRoute: typeof ApiStaffMfaRoute
   ApiStaffRolesRoute: typeof ApiStaffRolesRoute
@@ -904,6 +917,13 @@ declare module '@tanstack/react-router' {
       path: '/api/auth/logout'
       fullPath: '/api/auth/logout'
       preLoaderRoute: typeof ApiAuthLogoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/password': {
+      id: '/api/auth/password'
+      path: '/api/auth/password'
+      fullPath: '/api/auth/password'
+      preLoaderRoute: typeof ApiAuthPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/clubs/$id': {
@@ -1207,6 +1227,7 @@ const rootRouteChildren: RootRouteChildren = {
   UsersUsernameRoute: UsersUsernameRoute,
   ApiAuthGoogleRoute: ApiAuthGoogleRoute,
   ApiAuthLogoutRoute: ApiAuthLogoutRoute,
+  ApiAuthPasswordRoute: ApiAuthPasswordRoute,
   ApiOnboardingCompleteRoute: ApiOnboardingCompleteRoute,
   ApiStaffMfaRoute: ApiStaffMfaRoute,
   ApiStaffRolesRoute: ApiStaffRolesRoute,

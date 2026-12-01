@@ -1,4 +1,5 @@
 import { createFileRoute, Link, redirect, useRouter } from "@tanstack/react-router"
+import { requireOnboardedReader } from "../features/auth/require-reader"
 import { useState } from "react"
 import { Dialog } from "../components/dialog"
 import ui from "../components/bookworm-ui.module.css"
@@ -9,6 +10,7 @@ import { GenreOptions } from "../features/titles/genre-options"
 import styles from "../features/staff/staff.module.css"
 
 export const Route = createFileRoute("/admin/suggestions")({
+  beforeLoad: requireOnboardedReader,
   loader: async () => {
     const data = await getSuggestionAdmin()
     if (data.status === "unauthorized") throw redirect({ to: "/auth" })

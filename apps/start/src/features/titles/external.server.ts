@@ -1,5 +1,6 @@
 import { createAdminSupabaseClient } from "../../server/supabase-admin.server"
 import { readBoundedJson } from "../../server/bounded-json.server"
+import { ensureTitleCover, googleCoverUrl } from "../../server/covers.server"
 import { safePublicImageUrl } from "../../server/images.server"
 import { createRequestSupabaseClient } from "../../server/supabase.server"
 import { GENRES, normalizeGenres, type CatalogSearch, type Genre } from "./catalog"
@@ -32,6 +33,7 @@ export type ExternalCatalogTitle = {
 export type ExternalSearchStatus = "idle" | "query-required" | "signed-out" | "unavailable" | "ok"
 
 const volumeIdPattern = /^[A-Za-z0-9_-]{1,200}$/
+const MAX_INGESTS_PER_HOUR = 10
 const json = (body: unknown, status = 200) => Response.json(body, { status })
 const cleanText = (value: unknown, max: number) => typeof value === "string" ? value.replace(/\0/g, "").trim().slice(0, max) : ""
 
@@ -148,7 +150,7 @@ async function fetchGoogleVolume(volumeId: string) {
   if (!payload || typeof payload !== "object") return null
   const title = toExternalTitle(payload)
   if (!title || title.volumeId !== volumeId) return null
-  return title
+  return { ...title, bestCoverUrl: googleCoverUrl((payload as GoogleVolume).volumeInfo?.imageLinks) }
 }
 
 export async function handleExternalCatalogIngest(request: Request) {
@@ -163,6 +165,15 @@ export async function handleExternalCatalogIngest(request: Request) {
   if (!volumeIdPattern.test(volumeId) || genres.length < 1 || genres.length > GENRES.length) return json({ error: "Choose at least one valid genre" }, 400)
   const admin = createAdminSupabaseClient()
   if (!admin) return json({ error: "Catalog service is not configured" }, 503)
+  // Each submission can create a public catalog row with the service role, so
+  // cap submissions per account before any Google fetch or database write.
+  const since = new Date(Date.now() - 60 * 60 * 1000).toISOString()
+  const { count: recentSubmissions, error: quotaError } = await admin.from("suggestions")
+    .select("id", { count: "exact", head: true })
+    .eq("suggested_by_profile_id", identity.profileId)
+    .gte("created_at", since)
+  if (quotaError) return json({ error: "Could not check submission limit" }, 500)
+  if ((recentSubmissions ?? 0) >= MAX_INGESTS_PER_HOUR) return json({ error: "Submission limit reached. Try again later." }, 429)
   const volume = await fetchGoogleVolume(volumeId)
   if (!volume) return json({ error: "Could not verify that Google Books title" }, 502)
 
@@ -188,6 +199,15 @@ export async function handleExternalCatalogIngest(request: Request) {
   if (!canonicalTitleId) return json({ error: "Could not confirm title source" }, 500)
   if (insertedTitleId && canonicalTitleId !== insertedTitleId) await admin.from("titles").delete().eq("id", insertedTitleId)
   titleId = canonicalTitleId
+
+  // Link a genuine cover before the title appears in the catalog: Open Library first,
+  // then Google Books, with this volume's own cover as the last candidate. Titles that
+  // already link a cover return immediately.
+  const { data: coverRow } = await admin.from("titles").select("id,title,author,isbn,isbn_list,cover_image_url,cover_source").eq("id", titleId).maybeSingle()
+  if (coverRow) {
+    const outcome = await ensureTitleCover(admin, coverRow, { knownUrl: volume.bestCoverUrl ?? volume.coverUrl, deadlineMs: 10_000 })
+    if (outcome.status === "failed") console.error("Cover pipeline failed for ingested title", titleId, outcome.error)
+  }
 
   const { data: existingSuggestion } = await identity.supabase.from("suggestions").select("id,status").eq("title_id", titleId).eq("suggested_by_profile_id", identity.profileId).eq("status", "pending").limit(1).maybeSingle()
   if (!existingSuggestion) {

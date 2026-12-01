@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test"
+import { signInWithPassword } from "./helpers/auth"
 import { createAdminTestClient } from "./helpers/supabase"
 
 test("replaying a follow from a stale page sends one notification", async ({ page }) => {
@@ -33,12 +34,7 @@ test("replaying a follow from a stale page sends one notification", async ({ pag
     expect(actorProfileId).toBeTruthy()
     expect(targetProfileId).toBeTruthy()
 
-    await page.goto("/")
-    await page.getByRole("button", { name: "Sign in", exact: true }).click()
-    await page.getByLabel("Email address").fill(actorEmail)
-    await page.getByLabel("Your Password").fill(password)
-    await page.getByRole("dialog").getByRole("button", { name: "Sign in", exact: true }).click()
-    await expect(page.getByRole("dialog")).toHaveCount(0)
+    await signInWithPassword(page, actorEmail, password)
 
     const stalePage = await page.context().newPage()
     const targetUrl = `/users/${targetProfileId}`

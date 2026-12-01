@@ -13,7 +13,8 @@
     "start": "node .output/server/index.mjs",
     "smoke:auth": "node scripts/check-auth-flow.mjs",
     "smoke:security": "node scripts/check-security-response.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "smoke:boundaries": "node scripts/check-local-boundaries.mjs && node scripts/check-local-staff-mfa.mjs"
   },
   "dependencies": {
     "@fontsource/im-fell-english-sc": "5.2.6",

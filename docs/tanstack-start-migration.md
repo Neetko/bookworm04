@@ -1,5 +1,7 @@
 # TanStack Start migration contract
 
+> **Status, 1 December 2026:** the migration is complete and the Next.js app has been removed from the repository. References below to the "preview", the "rollback target", or running both apps are historical. The local demo and every test suite now run the Start app. See [post-migration audit](post-migration-audit-2026-12-01.md).
+
 For the current port order, staging setup, and release gates, see [TanStack Start cutover readiness — 25 November 2026](tanstack-start-cutover-readiness-2026-11-25.md).
 
 The converted application is in `apps/start`. It has its own dependency lockfile and runs locally on port 3101. All product routes and protected writes now have Start-native equivalents, including staff tools and external catalog submission. Google-only sign-in/callback/logout, request-scoped Supabase auth, React Query SSR hydration, intent prefetch, CSP nonces, private cache headers, bounded writes, quotas, and cross-origin write rejection are wired.

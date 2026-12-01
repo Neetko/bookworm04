@@ -1,0 +1,30 @@
+/* Zero-specificity size default so a caller's className (fixed list thumbnails) always wins. */
+:where(.fallback) { width: 100%; height: 100%; }
+
+.fallback {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  overflow: hidden;
+  border-radius: inherit;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  text-align: center;
+}
+
+.label {
+  font-family: var(--font-ui, system-ui), sans-serif;
+  font-size: 0.75rem;
+}
+
+.credit {
+  margin: 0.25rem 0 0;
+  color: var(--muted-foreground);
+  font-family: var(--font-ui, system-ui), sans-serif;
+  font-size: 0.75rem;
+}
+
+.credit a { color: inherit; text-decoration: underline; }

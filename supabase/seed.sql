@@ -314,6 +314,9 @@ on conflict (id) do update set
   isbn = excluded.isbn,
   updated_at = now();
 
+-- Fixture covers ship with the app; mark them so the cover backfill leaves them alone.
+update public.titles set cover_source = 'bundled' where cover_image_url like '/demo-covers/%';
+
 -- A local-only reviewer account. These credentials are intentionally documented in README.
 insert into auth.users (
   instance_id,

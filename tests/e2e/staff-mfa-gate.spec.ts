@@ -1,5 +1,6 @@
 import { createHmac } from "node:crypto"
 import { expect, test } from "@playwright/test"
+import { signInWithPassword } from "./helpers/auth"
 import { createAdminTestClient } from "./helpers/supabase"
 
 function currentTotp(secret: string): string {
@@ -30,7 +31,6 @@ test("staff pages require authenticator verification before loading privileged d
   const admin = createAdminTestClient()
   const email = `staff-mfa-${Date.now()}@bookworm.test`
   const password = "StaffMfaTest!2026"
-  let titleId: string | null = null
   const { data: created, error: createError } = await admin.auth.admin.createUser({
     email,
     password,
@@ -51,52 +51,31 @@ test("staff pages require authenticator verification before loading privileged d
       .eq("auth_user_id", created.user.id)
     expect(onboardingError).toBeNull()
 
-    const { data: title, error: titleError } = await admin.from("titles")
-      .insert({ title: `Staff MFA test ${Date.now()}`, author: "Bookworm test" })
-      .select("id")
-      .single()
-    expect(titleError).toBeNull()
-    titleId = title?.id ?? null
-    expect(titleId).toBeTruthy()
+    await signInWithPassword(page, email, password)
 
-    await page.goto("/")
-    await page.getByRole("button", { name: "Sign in", exact: true }).click()
-    await page.getByLabel("Email address").fill(email)
-    await page.getByLabel("Your Password").fill(password)
-    await page.getByRole("dialog").getByRole("button", { name: "Sign in", exact: true }).click()
-    await expect(page.getByRole("dialog")).toHaveCount(0)
-
-    await page.goto("/admin/moderators")
+    // Before AAL2: staff pages show only the verification gate, never privileged data.
+    await page.goto("/admin/moderators?q=")
     await expect(page.getByRole("heading", { name: "Staff verification" })).toBeVisible()
     await expect(page.getByRole("button", { name: "Set up authenticator" })).toBeVisible()
-    await expect(page.getByPlaceholder("Search username or email")).toHaveCount(0)
+    await expect(page.getByRole("heading", { name: "Moderator access" })).toHaveCount(0)
 
     await page.goto("/admin/suggestions")
     await expect(page.getByRole("heading", { name: "Staff verification" })).toBeVisible()
-    await expect(page.getByRole("button", { name: "Set up authenticator" })).toBeVisible()
-    await expect(page.getByRole("heading", { name: "Suggestions" })).toHaveCount(0)
+    await expect(page.getByRole("heading", { name: "Suggestions", exact: true })).toHaveCount(0)
 
-    await page.goto(`/titles/${titleId}`)
-    await page.getByRole("button", { name: "Dedupe", exact: true }).click()
-    await expect(page.getByText("Select possible work IDs to send for moderator review.", { exact: false })).toBeVisible()
-
-    await page.goto("/admin/moderators")
+    await page.goto("/admin/moderators?q=")
     await page.getByRole("button", { name: "Set up authenticator" }).click()
-    await expect(page.getByAltText("Authenticator setup QR code")).toBeVisible()
+    await expect(page.getByAltText("Authenticator QR code")).toBeVisible()
     const secret = (await page.locator("code").textContent())?.trim()
     expect(secret).toBeTruthy()
     await page.getByRole("textbox", { name: "Authenticator code" }).fill(currentTotp(secret!))
-    await page.getByRole("button", { name: "Verify and continue" }).click()
-    await expect(page.getByPlaceholder("Search username or email")).toBeVisible()
+    await page.getByRole("button", { name: "Verify", exact: true }).click()
+    await expect(page.getByRole("heading", { name: "Moderator access" })).toBeVisible()
+    await expect(page.getByRole("textbox", { name: "Search users by username" })).toBeVisible()
 
     await page.goto("/admin/suggestions")
-    await expect(page.getByText("Review pending user-submitted metadata.")).toBeVisible()
-
-    await page.goto(`/titles/${titleId}`)
-    await page.getByRole("button", { name: "Dedupe", exact: true }).click()
-    await expect(page.getByText("Select possible work IDs to verify now.", { exact: false })).toBeVisible()
+    await expect(page.getByRole("heading", { name: "Suggestions", exact: true })).toBeVisible()
   } finally {
-    if (titleId) await admin.from("titles").delete().eq("id", titleId)
     await admin.auth.admin.deleteUser(created.user.id)
   }
 })

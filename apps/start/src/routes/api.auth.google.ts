@@ -1,10 +1,11 @@
+import { methodNotAllowed } from "../server/method-not-allowed.server"
 import { createFileRoute } from "@tanstack/react-router"
 import { sameOriginPath } from "../server/auth-url.server"
 import { createRequestSupabaseClient } from "../server/supabase.server"
 
 export const Route = createFileRoute("/api/auth/google")({
   server: {
-    handlers: {
+    handlers: { ANY: methodNotAllowed,
       POST: async ({ request }) => {
         const form = await request.formData().catch(() => null)
         const mode = form?.get("mode") === "signup" ? "signup" : "signin"

@@ -1,6 +1,7 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router"
 import { BarChart3, Sparkles, Star, Users } from "lucide-react"
 import { getPublicHome, type HomeDashboard } from "../features/home/home.functions"
+import { BookCover } from "../components/book-cover"
 import { GuestWelcomeMascot } from "../components/guest-welcome-mascot"
 import styles from "../features/home/home.module.css"
 
@@ -89,7 +90,7 @@ function ReaderDashboard({ dashboard }: { dashboard: HomeDashboard }) {
         <div><div className={styles.activityByline}><Link to="/users/$username" params={{ username: event.actorId }}>{event.actorName}</Link><time dateTime={event.createdAt ?? undefined}>{event.createdAt ? new Date(event.createdAt).toLocaleDateString() : ""}</time></div>
           <p>{eventText(event)}</p>{event.metadata.reviewText ? <blockquote>“{event.metadata.reviewText}”</blockquote> : null}
         </div>
-        {event.metadata.title?.id ? <Link className={styles.activityTitle} to="/titles/$id" params={{ id: event.metadata.title.id }} aria-label={`Open ${event.metadata.title.title ?? "title"}`}>{event.metadata.title.cover ? <img src={event.metadata.title.cover} alt="" width="70" height="105" loading="lazy" /> : "↗"}</Link> : null}
+        {event.metadata.title?.id ? <Link className={styles.activityTitle} to="/titles/$id" params={{ id: event.metadata.title.id }} aria-label={`Open ${event.metadata.title.title ?? "title"}`}><BookCover className={styles.activityCover} src={event.metadata.title.cover} title={event.metadata.title.title ?? "Untitled"} alt="" width="70" height="105" sizes="70px" loading="lazy" /></Link> : null}
       </article>) : <p className={styles.emptyFeed}>Your feed is empty for now.</p>}
     </div>
     <aside className={styles.dashboardAside}>

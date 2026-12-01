@@ -4,7 +4,7 @@ import path from "node:path"
 import process from "node:process"
 import sharp from "sharp"
 
-const baseURL = (process.env.SHOWCASE_BASE_URL || "http://localhost:3000").replace(/\/$/, "")
+const baseURL = (process.env.SHOWCASE_BASE_URL || "http://localhost:3101").replace(/\/$/, "")
 const outputDirectory = path.join(process.cwd(), "docs", "images")
 
 const demoReader = {
@@ -56,12 +56,12 @@ async function saveWebp(page, filename, options = {}) {
 
 async function signInAsDemoReader(page) {
   await page.goto(`${baseURL}/`)
-  await page.getByRole("button", { name: "Sign in", exact: true }).click()
+  await page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Sign in", exact: true }).click()
   await page.getByLabel("Email address").fill(demoReader.email)
   await page.getByLabel("Your Password").fill(demoReader.password)
   await page.getByRole("dialog").getByRole("button", { name: "Sign in", exact: true }).click()
   await page.getByRole("heading", { name: "Welcome back" }).waitFor()
-  await page.getByRole("button", { name: new RegExp(demoReader.username, "i") }).waitFor()
+  await page.locator("summary").filter({ hasText: demoReader.username }).waitFor()
 }
 
 await fs.mkdir(outputDirectory, { recursive: true })

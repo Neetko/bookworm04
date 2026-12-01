@@ -1,9 +1,10 @@
+import { methodNotAllowed } from "../server/method-not-allowed.server"
 import { createFileRoute } from "@tanstack/react-router"
 import { handleDiaryNoteUpdate, handleDiaryProgress } from "../features/diary/write.server"
 
 export const Route = createFileRoute("/api/diary")({
   server: {
-    handlers: {
+    handlers: { ANY: methodNotAllowed,
       POST: async ({ request }) => {
         try {
           return await handleDiaryProgress(request)

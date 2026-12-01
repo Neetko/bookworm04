@@ -1,9 +1,10 @@
+import { methodNotAllowed } from "../server/method-not-allowed.server"
 import { createFileRoute } from "@tanstack/react-router"
 import { handleListMutation } from "../features/lists/write.server"
 
 export const Route = createFileRoute("/api/profile/lists")({
   server: {
-    handlers: {
+    handlers: { ANY: methodNotAllowed,
       POST: async ({ request }) => {
         try {
           return await handleListMutation(request)

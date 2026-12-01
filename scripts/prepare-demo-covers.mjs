@@ -35,7 +35,7 @@ const covers = [
   ["benjamin-franklin-autobiography", 5647361],
 ]
 
-const outputDirectory = path.join(process.cwd(), "public", "demo-covers")
+const outputDirectory = path.join(process.cwd(), "apps", "start", "public", "demo-covers")
 await mkdir(outputDirectory, { recursive: true })
 
 for (const [slug, coverId] of covers) {

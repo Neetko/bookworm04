@@ -4,6 +4,6 @@ import { nitro } from "nitro/vite"
 import viteReact from "@vitejs/plugin-react"
 
 export default defineConfig({
-  server: { port: 3101 },
+  server: { port: 3101, strictPort: true },
   plugins: [tanstackStart(), nitro(), viteReact()],
 })

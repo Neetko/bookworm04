@@ -1,4 +1,5 @@
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query"
+import { requireOnboardedReader } from "../features/auth/require-reader"
 import { createFileRoute, Link, redirect, useRouter } from "@tanstack/react-router"
 import { useState, type FormEvent } from "react"
 import { Dialog } from "../components/dialog"
@@ -10,6 +11,7 @@ import styles from "../features/profile/profile.module.css"
 import { BookCover } from "../components/book-cover"
 
 export const Route = createFileRoute("/profile")({
+  beforeLoad: requireOnboardedReader,
   loader: async ({ context }) => {
     const result = await context.queryClient.ensureQueryData(ownProfileQuery())
     if (result.status === "unauthorized") throw redirect({ to: "/auth" })
@@ -126,7 +128,7 @@ function ProfilePage() {
     {!editing && feedback && <p className={styles.feedback} role="status">{feedback}</p>}
     <section className={styles.stats} aria-label="Reading statistics"><div className={styles.stat}><strong>{data.stats.booksRead}</strong><span>Books read</span></div><div className={styles.stat}><strong>{data.stats.reviewsWritten}</strong><span>Reviews</span></div><div className={styles.stat}><strong>{earnedBadges}</strong><span>Badges earned</span></div></section>
     <div className={styles.layout}>
-      <section className={styles.panel}><div className={styles.sectionHeader}><h2>Title lists</h2><Link to="/profile/edit-lists">Manage lists</Link></div><div className={styles.tabs}>{data.lists.map((list) => <button key={list.id} type="button" className={`${styles.tab} ${selected?.id === list.id ? styles.active : ""}`} onClick={() => setActiveList(list.type === "custom" ? list.id : list.type)}>{list.name}</button>)}</div>{selected?.items.length ? <ul className={styles.titles}>{selected.items.map((title) => <li className={styles.title} key={title.titleId}>{title.coverUrl ? <BookCover src={title.coverUrl} alt="" width="42" height="62" sizes="42px" loading="lazy" /> : <span className={styles.coverFallback}>{title.title.slice(0, 1)}</span>}<div><Link to="/titles/$id" params={{ id: title.titleId }} preload="intent"><strong>{title.title}</strong></Link><span>{title.author ?? "Unknown author"}</span></div></li>)}</ul> : <p className={styles.empty}>This list is empty.</p>}</section>
+      <section className={styles.panel}><div className={styles.sectionHeader}><h2>Title lists</h2><Link to="/profile/edit-lists">Manage lists</Link></div><div className={styles.tabs}>{data.lists.map((list) => <button key={list.id} type="button" className={`${styles.tab} ${selected?.id === list.id ? styles.active : ""}`} onClick={() => setActiveList(list.type === "custom" ? list.id : list.type)}>{list.name}</button>)}</div>{selected?.items.length ? <ul className={styles.titles}>{selected.items.map((title) => <li className={styles.title} key={title.titleId}><BookCover className={styles.coverFallback} src={title.coverUrl} title={title.title} alt="" width="42" height="62" sizes="42px" loading="lazy" /><div><Link to="/titles/$id" params={{ id: title.titleId }} preload="intent"><strong>{title.title}</strong></Link><span>{title.author ?? "Unknown author"}</span></div></li>)}</ul> : <p className={styles.empty}>This list is empty.</p>}</section>
       <div><section className={styles.panel}><h2>Points by genre</h2>{data.points.length ? <ul className={styles.points}>{data.points.map((point) => <li key={point.genre}><span>{point.genre}</span><strong>{point.points}</strong></li>)}</ul> : <p className={styles.empty}>No points yet.</p>}</section><section className={styles.panel}><h2>Recent activity</h2>{data.activity.length ? <ul className={styles.activity}>{data.activity.map((event) => <li key={event.id}><p>{activityText(event.type, event.metadata, data.profile.username)}</p><time dateTime={event.createdAt}>{formatDateTime(event.createdAt)}</time></li>)}</ul> : <p className={styles.empty}>No recent activity yet.</p>}</section></div>
     </div>
   </main>

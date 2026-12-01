@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query"
+import { requireOnboardedReader } from "../features/auth/require-reader"
 import { createFileRoute, Link, redirect, useRouter } from "@tanstack/react-router"
 import { useState, type FormEvent } from "react"
 import { Dialog } from "../components/dialog"
@@ -24,6 +25,7 @@ function folderFromSearch(value: unknown): MessageFolder {
 }
 
 export const Route = createFileRoute("/messages")({
+  beforeLoad: requireOnboardedReader,
   validateSearch: (search) => ({
     folder: folderFromSearch(search.folder),
     page: Number.isSafeInteger(Number(search.page)) && Number(search.page) > 0

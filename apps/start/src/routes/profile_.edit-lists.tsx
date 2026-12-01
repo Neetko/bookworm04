@@ -1,4 +1,5 @@
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query"
+import { requireOnboardedReader } from "../features/auth/require-reader"
 import { createFileRoute, Link, redirect } from "@tanstack/react-router"
 import { useState, type FormEvent } from "react"
 import { Dialog } from "../components/dialog"
@@ -11,6 +12,7 @@ import { getCatalogTitles } from "../features/titles/catalog.functions"
 import { BookCover } from "../components/book-cover"
 
 export const Route = createFileRoute("/profile_/edit-lists")({
+  beforeLoad: requireOnboardedReader,
   loader: async ({ context }) => {
     const result = await context.queryClient.ensureQueryData(ownProfileQuery())
     if (result.status === "unauthorized") throw redirect({ to: "/auth" })
@@ -157,12 +159,12 @@ function ListManagerPage() {
           {selected.type === "custom" && <button className={`${ui.button} ${ui.outline}`} type="button" onClick={() => { setFeedback(""); setEditing(true) }}>List settings</button>}
           <button className={ui.button} type="button" onClick={() => { setFeedback(""); setAdding(true) }}>Add titles</button>
         </div></div>
-        {selected.items.length ? <ul className={styles.items}>{selected.items.map((item) => <li className={styles.item} key={item.titleId}>{item.coverUrl ? <BookCover className={styles.cover} src={item.coverUrl} alt="" width="46" height="66" sizes="46px" loading="lazy" /> : <span className={styles.coverFallback}>{item.title.slice(0, 1)}</span>}<div><Link to="/titles/$id" params={{ id: item.titleId }}><strong>{item.title}</strong></Link><span>{item.author ?? "Unknown author"}</span></div><button className={styles.button} type="button" onClick={() => { void remove(item.titleId) }} disabled={busy !== null}>{busy === item.titleId ? "Removing…" : "Remove"}</button></li>)}</ul> : <p className={styles.empty}>This list is empty.</p>}
+        {selected.items.length ? <ul className={styles.items}>{selected.items.map((item) => <li className={styles.item} key={item.titleId}><BookCover className={styles.cover} src={item.coverUrl} title={item.title} alt="" width="46" height="66" sizes="46px" loading="lazy" /><div><Link to="/titles/$id" params={{ id: item.titleId }}><strong>{item.title}</strong></Link><span>{item.author ?? "Unknown author"}</span></div><button className={styles.button} type="button" onClick={() => { void remove(item.titleId) }} disabled={busy !== null}>{busy === item.titleId ? "Removing…" : "Remove"}</button></li>)}</ul> : <p className={styles.empty}>This list is empty.</p>}
         <Dialog open={adding} onDismiss={() => setAdding(false)} title={`Add titles to ${selected.name}`} pending={busy !== null} wide>
           <form className={`${styles.search} ${ui.fields}`} onSubmit={search}><input name="title" type="search" maxLength={100} placeholder="Search title" aria-label="Search title" autoFocus /><input name="author" type="search" maxLength={100} placeholder="Author (optional)" aria-label="Search author" /><button className={ui.button} type="submit" disabled={busy !== null}>{busy === "search" ? "Searching…" : "Search catalog"}</button></form>
           {!moveCandidate && feedback && <p className={styles.feedback} role="status">{feedback}</p>}
           {searched && !results.length && <p className={styles.empty}>No matching titles.</p>}
-          {results.length > 0 && <ul className={styles.results}>{results.map((title) => <li className={styles.result} key={title.id}>{title.coverUrl ? <BookCover className={styles.cover} src={title.coverUrl} alt="" width="46" height="66" sizes="46px" loading="lazy" /> : <span className={styles.coverFallback}>{title.title.slice(0, 1)}</span>}<div><strong>{title.title}</strong><span>{title.author}</span></div><button className={ui.button} type="button" disabled={busy !== null || selectedIds.has(title.id)} onClick={() => chooseTitle(title)}>{selectedIds.has(title.id) ? "Added" : busy === title.id ? "Adding…" : "Add"}</button></li>)}</ul>}
+          {results.length > 0 && <ul className={styles.results}>{results.map((title) => <li className={styles.result} key={title.id}><BookCover className={styles.cover} src={title.coverUrl} title={title.title} alt="" width="46" height="66" sizes="46px" loading="lazy" /><div><strong>{title.title}</strong><span>{title.author}</span></div><button className={ui.button} type="button" disabled={busy !== null || selectedIds.has(title.id)} onClick={() => chooseTitle(title)}>{selectedIds.has(title.id) ? "Added" : busy === title.id ? "Adding…" : "Add"}</button></li>)}</ul>}
         </Dialog>
         <Dialog open={Boolean(moveCandidate)} onDismiss={() => setMoveCandidate(null)} title="Move title?" description={moveCandidate ? `Move “${moveCandidate.title}” to ${selected.name}?` : undefined} pending={busy !== null} alert>
           {feedback && <p className={ui.error} role="alert">{feedback}</p>}

@@ -227,6 +227,7 @@ function ReviewsPanel({ title }: { title: CatalogDetail }) {
             data-liked={review.viewerHasLiked}
             disabled={!title.viewer.signedIn || pendingLike === review.id}
             title={title.viewer.signedIn ? "Like this review" : "Sign in to like reviews"}
+            aria-label={`${title.viewer.signedIn ? (review.viewerHasLiked ? "Unlike this review" : "Like this review") : "Sign in to like reviews"} (${review.likesCount} ${review.likesCount === 1 ? "like" : "likes"})`}
             onClick={() => void toggleLike(review)}
           ><ThumbsUp size={15} aria-hidden="true" /><span>{review.likesCount}</span></button>
         </div>
@@ -289,6 +290,11 @@ function DiscussionPost({ title, post, pendingLike, onLike }: {
   pendingLike: boolean
   onLike: () => void
 }) {
+  const likeHint = !title.viewer.signedIn
+    ? "Sign in to like posts"
+    : !title.viewer.isRead
+      ? "Mark this title as read to like discussion posts"
+      : post.viewerHasLiked ? "Unlike this post" : "Like this post"
   return <article className={styles.discussionPost}>
     <aside>
       {post.avatarUrl
@@ -310,7 +316,8 @@ function DiscussionPost({ title, post, pendingLike, onLike }: {
           type="button"
           data-liked={post.viewerHasLiked}
           disabled={!title.viewer.isRead || pendingLike}
-          title={title.viewer.isRead ? "Like this post" : "Mark this title as read to like discussion posts"}
+          title={likeHint}
+          aria-label={`${likeHint} (${post.likesCount} ${post.likesCount === 1 ? "like" : "likes"})`}
           onClick={onLike}
         ><ThumbsUp size={15} aria-hidden="true" /><span>({post.likesCount})</span></button>
         <span title="Report post" aria-hidden="true"><Flag size={15} /></span>

@@ -34,29 +34,35 @@ test("guests can browse title discussions but cannot post", async ({ page }) => 
   await page.goto(`/titles/${DEMO_TITLES.frankenstein.id}`)
 
   await expect(page.getByRole("link", { name: "Sign in to mark as read" })).toBeVisible()
-  await expect(page.getByRole("link", { name: "Sign in to bookmark" })).toBeVisible()
   await expect(page.getByRole("link", { name: "Sign in to track" })).toBeVisible()
-  await expect(page.getByRole("link", { name: "Sign in to suggest" })).toBeVisible()
+  await expect(page.getByRole("link", { name: "Sign in to report a duplicate" })).toBeVisible()
   await page.getByRole("tab", { name: "Discussion" }).click()
 
   await expect(page.getByText("Read-only discussion")).toBeVisible()
   await expect(page.getByText(/The creature’s account changes the moral center/)).toBeVisible()
   await expect(page.getByText("Share Your Thoughts")).toHaveCount(0)
-  await expect(page.getByTitle("Sign in to like posts")).toBeDisabled()
+  await expect(page.getByRole("button", { name: /^Sign in to like posts/ })).toBeDisabled()
 })
 
 test("guests can read reviews but cannot like them", async ({ page }) => {
   await page.goto(`/titles/${DEMO_TITLES.prideAndPrejudice.id}`)
 
   await expect(page.getByText(/Sharp, funny, and much warmer/)).toBeVisible()
-  await expect(page.getByTitle("Sign in to like reviews")).toBeDisabled()
+  await expect(page.getByRole("button", { name: /^Sign in to like reviews/ })).toBeDisabled()
 })
 
 test("protected APIs reject anonymous requests", async ({ request }) => {
-  for (const path of ["/api/messages", "/api/notifications", "/api/notifications/counts"]) {
+  for (const path of ["/api/notifications", "/api/notifications/counts"]) {
     const response = await request.get(path)
     expect(response.status(), path).toBe(401)
   }
+  // Message lists are read through server functions; the write endpoint must not render a page for GET.
+  const messages = await request.get("/api/messages")
+  expect(messages.status()).toBe(405)
+  expect(await messages.json()).toEqual({ error: "Method not allowed" })
+  // Signed-out writes are refused even from the same origin.
+  const write = await request.post("/api/messages", { headers: { Origin: "http://localhost:3101" }, data: { title: "x", recipient: "x", body: "x" } })
+  expect(write.status()).toBe(401)
 })
 
 test("the primary guest journey remains usable on a phone-sized screen", async ({ page }) => {
@@ -64,11 +70,12 @@ test("the primary guest journey remains usable on a phone-sized screen", async (
   await page.goto("/")
 
   await expect(page.getByRole("heading", { name: "Keep your reading life in one place." })).toBeVisible()
-  await page.getByRole("button", { name: "Open navigation menu" }).click()
-  await expect(page.getByRole("menuitem", { name: "Search Titles" })).toBeVisible()
-  await page.getByRole("menuitem", { name: "Search Titles" }).click()
+  await page.getByLabel("Open navigation menu").click()
+  const mobileLink = page.getByRole("navigation", { name: "Primary navigation" }).getByRole("group").getByRole("link", { name: "Search Titles" })
+  await expect(mobileLink).toBeVisible()
+  await mobileLink.click()
 
-  await expect(page).toHaveURL(/\/search-titles$/)
+  await expect(page).toHaveURL(/\/search-titles(\?|$)/)
   await expect(page.getByRole("heading", { name: "Search Titles" })).toBeVisible()
   await expect(
     page.getByRole("link", { name: `Open ${DEMO_TITLES.frankenstein.title}` })
@@ -90,6 +97,6 @@ test("unknown routes offer useful recovery links", async ({ page }) => {
 
   expect(response?.status()).toBe(404)
   await expect(page.getByRole("heading", { name: "This page is not on the shelf" })).toBeVisible()
-  await expect(page.getByRole("link", { name: "Search titles" })).toBeVisible()
-  await expect(page.getByRole("link", { name: "Return home" })).toBeVisible()
+  await expect(page.getByRole("main").getByRole("link", { name: "Search titles", exact: true })).toBeVisible()
+  await expect(page.getByRole("main").getByRole("link", { name: "Return home", exact: true })).toBeVisible()
 })

@@ -16,7 +16,7 @@ test("marking a title read persists after reload and unlocks discussion posting"
     await expect(page.getByText("Share Your Thoughts")).toHaveCount(0)
 
     await page.getByRole("tab", { name: "Reviews" }).click()
-    await page.getByRole("button", { name: "Mark as Read", exact: true }).click()
+    await page.getByRole("button", { name: "Mark as read", exact: true }).click()
     await expect(page.getByRole("button", { name: "Read", exact: true })).toBeVisible()
 
     await page.reload()
@@ -28,6 +28,6 @@ test("marking a title read persists after reload and unlocks discussion posting"
     await page.goto(titlePath)
     await ensureTitleRead(page)
     await page.getByRole("button", { name: "Read", exact: true }).click()
-    await expect(page.getByRole("button", { name: "Mark as Read", exact: true })).toBeVisible()
+    await expect(page.getByRole("button", { name: "Mark as read", exact: true })).toBeVisible()
   }
 })

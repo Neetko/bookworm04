@@ -1,5 +1,5 @@
 import { createFileRoute, getRouteApi, Link, useNavigate } from "@tanstack/react-router"
-import { BookOpen, Search } from "lucide-react"
+import { Search } from "lucide-react"
 import { useEffect, useState, type FormEvent, type ReactNode } from "react"
 import { normalizeCatalogSearch, normalizeGenres, type CatalogSearch, type Genre } from "../features/titles/catalog"
 import { getCatalogSearchPage } from "../features/titles/catalog.functions"
@@ -116,7 +116,7 @@ function CatalogSearchForm({ search, canSearchExternal }: { search: CatalogSearc
 
 function SearchTitlesPage() {
   const search = Route.useSearch()
-  const viewer = rootRoute.useLoaderData()
+  const viewer = rootRoute.useLoaderData()?.viewer ?? null
   const { titles, external } = Route.useLoaderData()
   const active = Boolean(search.q || search.title || search.author || search.genres)
   const externalTitles = external.status === "ok" ? external.titles : []
@@ -134,10 +134,12 @@ function SearchTitlesPage() {
         {!viewer ? <p className={styles.notice}>Guests can browse local Bookworm titles. <Link to="/auth">Sign in</Link> to search external sources or ingest new titles.</p> : null}
         {external.status === "query-required" ? <p className={styles.notice}>Enter a title or author to search Google Books.</p> : null}
         {external.status === "unavailable" ? <p className={styles.notice}>Google Books is temporarily unavailable. Local results are still shown.</p> : null}
+        {externalTitles.length ? <p className={styles.notice}>External results powered by Google Books.</p> : null}
         {titles.length || externalTitles.length ? <div className={styles.results}>
           {titles.map((title) => <CatalogResult key={title.id} title={title} localId={title.id} genres={title.genres} />)}
           {externalTitles.map((title) => <CatalogResult key={title.volumeId} title={title} localId={title.localTitleId}>
             {title.localTitleId ? <span className={externalStyles.feedback}>In Bookworm</span> : <IngestDialog title={title} />}
+            <a className={externalStyles.feedback} href={`https://books.google.com/books?id=${encodeURIComponent(title.volumeId)}`} target="_blank" rel="noreferrer">View on Google Books</a>
           </CatalogResult>)}
         </div> : <p className={`${styles.empty} ${styles.emptyResults}`}>{active ? "No titles matched this search." : "No titles to browse yet."}</p>}
       </main>
@@ -153,11 +155,11 @@ function CatalogResult({ title, localId, genres, children }: {
 }) {
   return <article className={styles.result} data-local={Boolean(localId)}>
     {localId && <Link className={styles.resultLink} aria-label={`Open ${title.title}`} to="/titles/$id" params={{ id: localId }} preload="intent" />}
-    <div className={styles.cover}>{title.coverUrl ? <BookCover src={title.coverUrl} alt="" width="216" height="324" sizes="(min-width: 1280px) 216px, (min-width: 1120px) 17vw, (min-width: 896px) 22vw, (min-width: 640px) 28vw, 44vw" loading="lazy" decoding="async" /> : <BookOpen size={42} aria-hidden="true" />}</div>
+    <div className={styles.cover}><BookCover src={title.coverUrl} title={title.title} alt="" width="216" height="324" sizes="(min-width: 1280px) 216px, (min-width: 1120px) 17vw, (min-width: 896px) 22vw, (min-width: 640px) 28vw, 44vw" loading="lazy" decoding="async" /></div>
     <div className={styles.resultBody}>
       <h2>{title.title}</h2>
       <p>by {title.author}</p>
-      {title.year ? <p className={styles.resultYear}>First published {title.year}</p> : null}
+      {title.year ? <p className={styles.resultYear}>{title.year}</p> : null}
       {genres && <GenreDots genres={genres} />}
       {children && <div className={styles.resultActions}>{children}</div>}
     </div>

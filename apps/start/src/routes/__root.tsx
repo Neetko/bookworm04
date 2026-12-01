@@ -1,7 +1,9 @@
 import type { ReactNode } from "react"
 import type { QueryClient } from "@tanstack/react-query"
+import { NotFoundPage } from "../components/not-found"
 import { SiteNavigation, SiteFooter } from "../components/site-navigation"
 import { getNavigationViewer } from "../components/site-navigation.functions"
+import { getAuthOptions } from "../features/auth/auth.functions"
 import "@fontsource/im-fell-english-sc/400.css"
 import "@fontsource/raleway/400.css"
 import "@fontsource/raleway/600.css"
@@ -22,7 +24,8 @@ function configuredSupabaseImageOrigin() {
   if (!raw) return null
   try {
     const url = new URL(raw)
-    if (url.protocol !== "https:" || !/^[a-z0-9-]+\.supabase\.co$/.test(url.hostname)) return null
+    const local = url.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)
+    if (!local && (url.protocol !== "https:" || !/^[a-z0-9-]+\.supabase\.co$/.test(url.hostname))) return null
     return url.origin
   } catch {
     return null
@@ -30,7 +33,10 @@ function configuredSupabaseImageOrigin() {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  loader: () => getNavigationViewer(),
+  loader: async () => {
+    const [viewer, auth] = await Promise.all([getNavigationViewer(), getAuthOptions()])
+    return { viewer, localPassword: auth.localPassword }
+  },
   // OAuth, sign-out, and onboarding reload the document. Profile edits invalidate this loader.
   staleTime: Infinity,
   headers: ({ ssr }) => {
@@ -41,6 +47,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       "'self'",
       "data:",
       "https://covers.openlibrary.org",
+      // Open Library cover links redirect to Internet Archive storage hosts.
+      "https://archive.org",
+      "https://*.archive.org",
       "https://books.google.com",
       "https://books.googleusercontent.com",
       ...(supabaseImages ? [supabaseImages] : []),
@@ -52,7 +61,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         "default-src 'self'",
         `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`,
         "script-src-attr 'none'",
-        `style-src 'self' 'nonce-${nonce}'`,
+        // Vite's dev server injects CSS as inline <style> tags without a nonce. This branch is
+        // compiled out of production builds, which keep the nonce-only style policy.
+        import.meta.env.DEV ? "style-src 'self' 'unsafe-inline'" : `style-src 'self' 'nonce-${nonce}'`,
         `img-src ${imageSources.join(" ")}`,
         "font-src 'self' data:",
         "connect-src 'self'",
@@ -78,13 +89,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
   }),
   component: Root,
+  notFoundComponent: NotFoundPage,
 })
 
 function Root() {
-  const viewer = Route.useLoaderData() ?? null
+  const data = Route.useLoaderData()
   return (
     <Document>
-      <SiteNavigation viewer={viewer} />
+      <SiteNavigation viewer={data?.viewer ?? null} localPassword={data?.localPassword ?? false} />
       <div id="main-content" tabIndex={-1}>
         <Outlet />
       </div>

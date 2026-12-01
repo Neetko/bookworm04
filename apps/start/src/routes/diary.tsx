@@ -1,4 +1,5 @@
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query"
+import { requireOnboardedReader } from "../features/auth/require-reader"
 import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router"
 import { BookOpen, ChevronsUpDown, Plus } from "lucide-react"
 import { useEffect, useMemo, useRef, useState } from "react"
@@ -17,6 +18,7 @@ import { ReadingProgressFields } from "../components/reading-progress-fields"
 import ui from "../components/bookworm-ui.module.css"
 
 export const Route = createFileRoute("/diary")({
+  beforeLoad: requireOnboardedReader,
   validateSearch: normalizeDiarySearch,
   loaderDeps: ({ search }) => search,
   loader: async ({ context, deps }) => {
@@ -90,7 +92,7 @@ function TimelineEntry({ entry, side, search }: { entry: DiaryEntry; side: "left
       <div className={styles.card}>
         <div className={styles.cover}>
           {entry.coverUrl
-            ? <BookCover src={entry.coverUrl} alt="" width="220" height="180" sizes="220px" loading="lazy" decoding="async" />
+            ? <BookCover src={entry.coverUrl} title={entry.title} alt="" width="220" height="180" sizes="220px" loading="lazy" decoding="async" />
             : <span className={styles.coverFallback}><BookOpen size={24} aria-hidden="true" /></span>}
           {entry.isCompleted && <span className={styles.finished}>Finished</span>}
         </div>

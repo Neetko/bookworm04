@@ -1,6 +1,7 @@
 import { NOTIFICATION_COUNTS_CHANGED_EVENT } from "../features/notifications/events"
+import { requireOnboardedReader } from "../features/auth/require-reader"
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query"
-import { createFileRoute, Link, redirect } from "@tanstack/react-router"
+import { createFileRoute, redirect } from "@tanstack/react-router"
 import { useEffect, useState, type ReactNode } from "react"
 import { formatDateTime } from "../features/date-format"
 import { notificationListQuery } from "../features/notifications/queries"
@@ -14,6 +15,7 @@ type NotificationPage = {
 }
 
 export const Route = createFileRoute("/notifications")({
+  beforeLoad: requireOnboardedReader,
   loader: async ({ context }) => {
     const result = await context.queryClient.ensureQueryData(notificationListQuery())
     if (result.status === "unauthorized") throw redirect({ to: "/auth" })

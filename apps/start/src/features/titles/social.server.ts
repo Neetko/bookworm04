@@ -134,6 +134,15 @@ async function notifyLike(input: {
   if (!input.recipientId || input.recipientId === input.actor.profileId) return
   const admin = createAdminSupabaseClient()
   if (!admin) throw new SocialError("Notification service is not configured", 503)
+  // Unlike/re-like must not create a fresh notification each time.
+  let previous = admin.from("notifications").select("id")
+    .eq("recipient_profile_id", input.recipientId)
+    .eq("actor_profile_id", input.actor.profileId)
+    .eq("event_type", input.eventType)
+  previous = input.reviewId ? previous.eq("review_id", input.reviewId) : previous.eq("post_id", input.postId ?? "")
+  const { data: alreadyNotified, error: previousError } = await previous.limit(1).maybeSingle()
+  if (previousError) throw new SocialError("Could not send like notification", 500)
+  if (alreadyNotified) return
   const title = await titleMetadata(input.actor.supabase, input.titleId)
   const { error } = await admin.from("notifications").insert({
     recipient_profile_id: input.recipientId,

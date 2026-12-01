@@ -58,7 +58,7 @@ jobs:
             if curl -fsS http://127.0.0.1:3101/ >/dev/null; then break; fi
             sleep 1
           done
-          pnpm --dir apps/start smoke:security
+          START_PREVIEW_URL=http://127.0.0.1:3101/ pnpm --dir apps/start smoke:security
 
       - name: Build Vercel deployment output
         env:
@@ -73,17 +73,11 @@ jobs:
           grep -q '"runtime": "nodejs22.x"' apps/start/.vercel/output/functions/__server.func/.vc-config.json
 
   quality:
-    name: Lint, types, tests, and build
+    name: Lint, types, and unit tests
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     env:
       CI: true
-      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: local-ci-anon-key
-      SUPABASE_SERVICE_ROLE_KEY: local-ci-service-role-key
-      # Exercise the hosted authentication build path here. The local browser
-      # journey job below deliberately switches to email/password fixtures.
-      NEXT_PUBLIC_AUTH_MODE: google
 
     steps:
       - name: Check out repository
@@ -100,10 +94,13 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
 
-      - name: Install dependencies
+      - name: Install tooling dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Audit all dependencies
+      - name: Install Start dependencies
+        run: pnpm --dir apps/start install --frozen-lockfile
+
+      - name: Audit tooling dependencies
         run: pnpm audit --audit-level moderate
 
       - name: Lint
@@ -114,9 +111,6 @@ jobs:
 
       - name: Run unit tests
         run: pnpm test
-
-      - name: Build production bundle
-        run: pnpm build
 
   critical-journeys:
     name: Local browser and RLS journeys
@@ -149,6 +143,9 @@ jobs:
       - name: Start local Supabase
         run: supabase start
 
+      - name: Install Start dependencies
+        run: pnpm --dir apps/start install --frozen-lockfile
+
       - name: Configure local application environment
         shell: bash
         run: |
@@ -158,11 +155,24 @@ jobs:
             echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL"
             echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$ANON_KEY"
             echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
-            echo "NEXT_PUBLIC_AUTH_MODE=email"
           } > .env.local
 
       - name: Install Chromium
         run: pnpm exec playwright install --with-deps chromium
 
+      # Builds and serves the TanStack Start production bundle (see playwright.config.ts).
       - name: Run clean local journeys
         run: pnpm test:e2e:local
+
+      - name: Check authenticated Start boundaries
+        shell: bash
+        run: |
+          set -a; source .env.local; set +a
+          HOST=localhost PORT=3101 PUBLIC_APP_ORIGIN=http://localhost:3101 node apps/start/.output/server/index.mjs &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..30}; do
+            if curl -fsS http://localhost:3101/about >/dev/null; then break; fi
+            sleep 1
+          done
+          START_URL=http://localhost:3101 pnpm --dir apps/start smoke:boundaries

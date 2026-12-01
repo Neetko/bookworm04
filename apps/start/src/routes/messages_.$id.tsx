@@ -1,4 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query"
+import { requireOnboardedReader } from "../features/auth/require-reader"
 import { createFileRoute, Link, notFound, redirect, useNavigate } from "@tanstack/react-router"
 import { useEffect, useState, type FormEvent } from "react"
 import { Dialog } from "../components/dialog"
@@ -14,6 +15,7 @@ function folderFromSearch(value: unknown): MessageFolder {
 }
 
 export const Route = createFileRoute("/messages_/$id")({
+  beforeLoad: requireOnboardedReader,
   validateSearch: (search) => ({ folder: folderFromSearch(search.folder), page: Number.isSafeInteger(Number(search.page)) && Number(search.page) > 0 ? Number(search.page) : 1 }),
   loader: async ({ params, context }) => {
     const result = await context.queryClient.ensureQueryData(messageDetailQuery(params.id))

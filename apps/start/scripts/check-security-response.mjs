@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 
-const url = process.env.START_PREVIEW_URL ?? "http://127.0.0.1:3101/"
+const url = process.env.START_PREVIEW_URL ?? "http://localhost:3101/"
 
 async function inspectResponse(path = "/", expectedStatus = 200) {
   const response = await fetch(new URL(path, url), { cache: "no-store" })
@@ -30,7 +30,6 @@ const first = await inspectResponse()
 const second = await inspectResponse()
 const about = await inspectResponse("/about")
 await inspectResponse("/__missing_route__", 404)
-await inspectResponse("/messages/not-a-uuid?folder=inbox&page=1", 404)
 assert.notEqual(first.nonce, second.nonce, "CSP nonce was reused across requests")
 assert.notEqual(first.nonce, about.nonce, "CSP nonce was reused on the public route")
 assert.match(about.html, /About Bookworm \| Bookworm/)
@@ -56,6 +55,7 @@ await inspectMutation({}, 403)
 for (const path of [
   "/messages?folder=inbox&page=1",
   "/messages/00000000-0000-0000-0000-000000000000?folder=inbox&page=1",
+  "/messages/not-a-uuid?folder=inbox&page=1",
   "/onboarding",
   "/notifications",
   "/profile",

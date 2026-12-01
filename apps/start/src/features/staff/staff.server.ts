@@ -89,11 +89,13 @@ export async function handleSuggestionReview(request: Request) {
   if (genres.length) titleUpdate.genre = genres
   if (workIds.length) { titleUpdate.work_id = workIds[0]; titleUpdate.dupe_work_ids = workIds.slice(1) }
   if (cover) titleUpdate.cover_image_url = cover
-  const [titleResult, suggestionResult] = await Promise.all([
-    admin.from("titles").update(titleUpdate).eq("id", suggestion.title_id),
-    admin.from("suggestions").update({ status: "approved", admin_final_genres: genres, admin_reviewed_at: now, admin_reviewed_by_profile_id: actor.profileId, updated_at: now }).eq("id", suggestion.id).eq("status", "pending"),
-  ])
-  return titleResult.error || suggestionResult.error ? json({ error: "Could not approve suggestion" }, 500) : json({ success: true })
+  // Claim the pending suggestion first so a concurrent dismiss/approve cannot
+  // still let this request rewrite the canonical title.
+  const { data: claimed, error: claimError } = await admin.from("suggestions").update({ status: "approved", admin_final_genres: genres, admin_reviewed_at: now, admin_reviewed_by_profile_id: actor.profileId, updated_at: now }).eq("id", suggestion.id).eq("status", "pending").select("id").maybeSingle()
+  if (claimError) return json({ error: "Could not approve suggestion" }, 500)
+  if (!claimed) return json({ error: "This suggestion is no longer pending" }, 409)
+  const { error: titleError } = await admin.from("titles").update(titleUpdate).eq("id", suggestion.title_id)
+  return titleError ? json({ error: "Suggestion approved, but the title could not be updated" }, 500) : json({ success: true })
 }
 
 export async function handleTitleDuplicateReportReview(request: Request) {

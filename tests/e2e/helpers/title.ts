@@ -7,11 +7,11 @@ export async function ensureTitleUnread(page: Page) {
     await readButton.click()
   }
 
-  await expect(page.getByRole("button", { name: "Mark as Read", exact: true })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Mark as read", exact: true })).toBeVisible()
 }
 
 export async function ensureTitleRead(page: Page) {
-  const markAsReadButton = page.getByRole("button", { name: "Mark as Read", exact: true })
+  const markAsReadButton = page.getByRole("button", { name: "Mark as read", exact: true })
 
   if (await markAsReadButton.isVisible()) {
     await markAsReadButton.click()

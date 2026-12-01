@@ -33,6 +33,7 @@
 .activity p, .activity blockquote { margin: 0.5rem 0 0; font: 400 0.875rem/1.5 var(--font-ui); overflow-wrap: anywhere; }
 .activity blockquote { padding: 0.5rem 0.75rem; border: 1px solid var(--border); border-radius: var(--radius); color: var(--muted-foreground); }
 .activityTitle img { width: 4rem; height: auto; border-radius: var(--radius); }
+.activityCover { width: 4rem; aspect-ratio: 2 / 3; font-size: 0.75rem; }
 .emptyFeed { margin: 0; padding: 1.5rem; border: 1px dashed var(--border); border-radius: 1rem; color: var(--muted-foreground); background: var(--card); }
 .dashboardAside { display: grid; gap: 1.5rem; align-content: start; }
 .dashboardPanel { padding: 1.25rem; border: 1px solid var(--border); border-radius: 1rem; background: var(--card); }

@@ -14,36 +14,20 @@ test("a fresh local sign-up goes directly to onboarding", async ({ page }) => {
   const email = await signUpLocalReader(page)
 
   await expect(page).toHaveURL(/\/onboarding$/)
-  await expect(page.getByText("Welcome, new reader.")).toBeVisible()
+  await expect(page.getByRole("heading", { name: "Make Bookworm yours." })).toBeVisible()
 
   for (const path of ["/", "/diary", "/messages", "/profile"]) {
     await page.goto(path)
     await expect(page).toHaveURL(/\/onboarding$/)
   }
 
+  const finish = page.getByRole("button", { name: "Finish setup", exact: true })
   await page.getByLabel("Username").fill(`Reader${email.match(/\d+/)?.[0] ?? Date.now()}`)
-  await page.getByRole("button", { name: "Continue", exact: true }).click()
-
-  await expect(page.getByRole("heading", { name: "Choose your favorite genres" })).toBeVisible()
-  await expect(page.getByText("Step 2 of 6")).toBeVisible()
-  await expect(page.getByRole("button", { name: "Continue", exact: true })).toBeDisabled()
-
+  await expect(finish).toBeDisabled()
   await page.getByRole("button", { name: "HORROR", exact: true }).click()
   await page.getByRole("button", { name: "SCI-FI", exact: true }).click()
-  await page.getByRole("button", { name: "Continue", exact: true }).click()
-
-  await expect(page.getByRole("heading", { name: "What have you already finished?" })).toBeVisible()
-  await expect(page.getByText("Step 3 of 6")).toBeVisible()
-  const frankensteinCard = page.getByRole("button", { name: /Frankenstein/ }).first()
-  await expect(frankensteinCard.getByLabel("Genres: HORROR, SCI-FI")).toBeVisible()
-
-  for (let index = 0; index < 3; index += 1) {
-    await page.getByRole("button", { name: "Skip", exact: true }).click()
-  }
-
-  await expect(page.getByText("Step 6 of 6")).toBeVisible()
-  await expect(page.getByRole("button", { name: "Finish without more" })).toHaveCount(0)
-  await page.getByRole("button", { name: "Finish setup", exact: true }).click()
+  await expect(page.getByRole("button", { name: "HORROR", exact: true })).toHaveAttribute("aria-pressed", "true")
+  await finish.click()
   await expect(page).toHaveURL(/\/$/)
 
   const admin = createAdminTestClient()

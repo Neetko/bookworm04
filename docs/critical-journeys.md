@@ -11,7 +11,7 @@ Bookworm protects its core product behavior at three layers:
 | Persona | Journey | Required outcome | Protection |
 | --- | --- | --- | --- |
 | Guest | Browse catalog and titles | Local titles, reviews, and discussions remain readable | Public select policies and guest browser tests |
-| Guest | Attempt a mutation | Mark-read, bookmark, tracking, and metadata suggestions lead to sign-in; likes and composers stay disabled | Capability-driven UI plus authenticated server actions |
+| Guest | Attempt a mutation | Mark-read, tracking, and duplicate reports lead to sign-in; likes and composers stay disabled | Capability-driven UI plus authenticated server actions |
 | Guest | Open private pages or APIs | Private pages redirect to sign-in; protected APIs return `401` | Middleware, page guards, and API checks |
 | New reader | Sign up from any page | The next page is onboarding; username and favorite genres are required, saved, and cannot be bypassed through direct navigation | Client routing, validated server actions, database constraints, and browser tests |
 | Returning reader | Sign in and out | Sign-in hydrates the populated feed; sign-out refreshes server content and revokes private-route access | Cookie-based SSR auth and browser tests |

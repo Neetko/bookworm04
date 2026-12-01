@@ -3,7 +3,7 @@ import { Bell, BookOpen, LogOut, Mail, Menu, User } from "lucide-react"
 import { useEffect, useState, type FocusEvent, type KeyboardEvent, type MouseEvent } from "react"
 import { NOTIFICATION_COUNTS_CHANGED_EVENT } from "../features/notifications/events"
 import { normalizeCatalogSearch } from "../features/titles/catalog"
-import { GoogleAuthForm } from "../features/auth/google-auth-form"
+import { AuthForm } from "../features/auth/google-auth-form"
 import { Dialog } from "./dialog"
 import ui from "./bookworm-ui.module.css"
 import type { NavigationViewer } from "./site-navigation.functions"
@@ -96,7 +96,7 @@ function AccountMenu({ viewer, location }: { viewer: NavigationViewer; location:
   )
 }
 
-export function SiteNavigation({ viewer }: { viewer: NavigationViewer | null }) {
+export function SiteNavigation({ viewer, localPassword = false }: { viewer: NavigationViewer | null; localPassword?: boolean }) {
   const { pathname, href } = useRouterState({ select: (state) => state.resolvedLocation ?? state.location })
   const [authMode, setAuthMode] = useState<"signin" | "signup" | null>(null)
 
@@ -148,8 +148,8 @@ export function SiteNavigation({ viewer }: { viewer: NavigationViewer | null }) 
         </div>
       </nav>
     </header>
-    <Dialog open={Boolean(authMode)} onDismiss={() => setAuthMode(null)} title={authMode === "signup" ? "Join Bookworm" : "Sign in to Bookworm"} description={authMode === "signup" ? "Create your account with Google." : "Continue with your Google account."}>
-      <GoogleAuthForm mode={authMode ?? "signin"} />
+    <Dialog open={Boolean(authMode)} onDismiss={() => setAuthMode(null)} title={authMode === "signup" ? "Join Bookworm" : "Sign in to Bookworm"} description={localPassword ? (authMode === "signup" ? "Create a local demo account." : "Use your local demo account.") : authMode === "signup" ? "Create your account with Google." : "Continue with your Google account."}>
+      <AuthForm mode={authMode ?? "signin"} localPassword={localPassword} />
       <p className={styles.authSwitch}>{authMode === "signup" ? "Already have an account?" : "New to Bookworm?"}{" "}<button type="button" onClick={() => setAuthMode(authMode === "signup" ? "signin" : "signup")}>{authMode === "signup" ? "Sign in" : "Sign up"}</button></p>
     </Dialog>
   </>

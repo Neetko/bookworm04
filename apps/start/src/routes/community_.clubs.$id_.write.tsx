@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router"
+import { requireOnboardedReader } from "../features/auth/require-reader"
 import { useEffect, useState, type FormEvent } from "react"
 import { getWriterWorkspace } from "../features/writer/writer.functions"
 import styles from "../features/social/social.module.css"
@@ -6,6 +7,7 @@ import styles from "../features/social/social.module.css"
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
 export const Route = createFileRoute("/community_/clubs/$id_/write")({
+  beforeLoad: requireOnboardedReader,
   validateSearch: (search) => ({ work: typeof search.work === "string" && UUID.test(search.work) ? search.work : "" }),
   loader: ({ params }) => getWriterWorkspace({ data: { clubId: params.id } }),
   head: () => ({ meta: [{ title: "Writer workspace | Bookworm" }] }),

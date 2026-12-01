@@ -358,6 +358,91 @@ A public repository license remains an author decision. Public visibility does n
 
 ---
 
+## 10. Security remediation, TanStack Start cutover, and post-migration audit — 17 November to 1 December 2026
+
+### Problem
+
+A white-hat report showed several weaknesses in production:
+
+- stored message XSS in the inbox, with no CSP;
+- a vulnerable Next image optimizer;
+- broad admin-browser reads and role writes;
+- direct browser writes to messages, profiles, and storage;
+- no rate limits.
+
+At the same time, the app was moving from Next.js to TanStack Start. Both efforts were run quickly, with testing kept to a minimum.
+
+### Decision
+
+- Close the confirmed flaws at every boundary: application, database, and response headers.
+- Move privileged writes behind authenticated server handlers that use a narrowly scoped service role.
+- Then cut production over to TanStack Start on Vercel, keeping the Next deployment only as a rollback.
+- Finally, audit the rushed work instead of assuming it was correct.
+
+### Implementation
+
+- **Security remediation (17–25 November):**
+  - message sanitization on write and on read;
+  - server-only message, profile, avatar, follow, and reward writes with database quotas;
+  - removal of broad admin RLS reads and of direct `user_roles` writes;
+  - audited role changes;
+  - AAL2 required for staff at both the app and database layers;
+  - Google-only hosted auth;
+  - bounded Storage buckets.
+  - Records: `docs/security-*-2026-11-17.md` and `docs/security-remediation-status-2026-11-25.md`.
+- **TanStack Start (`apps/start`):**
+  - every route and write was ported;
+  - request-scoped Supabase SSR, CSRF middleware, a per-request CSP nonce, and private/no-store responses;
+  - bounded JSON/form parsing;
+  - responsive covers served without an image proxy.
+  - Production `bookworm04.vercel.app` serves Start; PRs #58–#64 are merged. Record: `docs/tanstack-start-cutover-readiness-2026-11-25.md`.
+- **Post-migration audit (1 December):** see `docs/post-migration-audit-2026-12-01.md`. Fixes made:
+  - repeated like/unlike no longer floods notifications;
+  - external catalog ingestion is capped per account;
+  - suggestion approval claims the pending row before changing the title;
+  - a staff session below AAL2 can no longer enrol an extra authenticator.
+  - New `pnpm --dir apps/start smoke:boundaries` checks exercise signed-in Start behaviour against local Supabase.
+- **Local demo on the current app (1 December, audit pass 2):**
+  - The Next app was removed from the repository. The root is now tooling only, and `pnpm dev` / `pnpm demo` run `apps/start`.
+  - Start gained a local-only email/password sign-in. It is gated on an explicit flag, not running on Vercel, and loopback addresses for both the app origin and Supabase.
+  - Seeded covers and local Storage avatars now display.
+  - Playwright runs every journey against the Start production build.
+  - Porting the journeys exposed four Start regressions, all fixed:
+    - a missing onboarding gate on private routes;
+    - API routes answering undefined methods with `200 text/html`;
+    - no recovery 404 page;
+    - unlabelled like buttons and staff inputs.
+- **Cover pipeline (1 December):** 7 of the 10 production titles showed no cover. Titles now link a **genuine** published cover (`apps/start/src/server/covers.server.ts`). Sources and their terms are in `docs/cover-sources.md`.
+  1. Source order, first genuine image wins: the title's current link, Open Library by ISBN (edition record → cover ID), Open Library title/author search, Google Books volume, Google Books search. Search hits must agree on title and author.
+  2. Each candidate is downloaded once and checked: it must decode, be at least 80×110 and book-shaped, and not be a blank or Google "image not available" placeholder. It is then **linked, not copied**, because the Google APIs Terms forbid permanent copies and Open Library asks sites to link covers. Open Library links use cover IDs, which its rate limit does not apply to.
+  3. Nothing is generated. With no genuine cover the title shows a plain "No cover available" placeholder, and the backfill reports it as `MISSING` for staff.
+  4. Attribution: "Cover from Open Library / Google Books" on the title page, "powered by Google Books" and "View on Google Books" on external results. The CSP now allows `*.archive.org`, where Open Library cover links redirect; before this, linked OL covers would have been blocked.
+  - Ingest runs the pipeline before returning, with a 10 s budget. `pnpm covers:backfill` re-checks links (dry run) or repairs them with `--write`, and refuses hosted Supabase without `--remote`.
+  - Migration `20261201120000_title_cover_provenance.sql` adds `titles.cover_source` (`openlibrary`, `google`, `bundled`, `manual`) and `cover_checked_at`.
+  - A first version copied covers into Storage and generated typographic covers. It was replaced the same day: copying breaks Google's terms, and only genuine covers are wanted.
+  - Local test on copies of the production titles: Dune, The Hobbit, Frankenstein, Penance and The Wise Man's Fear were linked from Open Library. *Kapija pobede* and *Tisuću žarkih sunaca* (regional translations) have no cover at Open Library or Google, so they need a staff-supplied cover.
+- **Roadmap:** title bookmarks were dropped (1 December). The old `title_bookmarks` table is unused and left in place; dropping it would be a separate, deliberate migration.
+
+### Verification
+
+On 1 December, after both audit passes:
+
+- Lint and typecheck (tooling + Start) passed.
+- 47 / 47 unit tests passed (34 before the cover pipeline). These are Start-focused; tests of the deleted Next `lib/` were removed.
+- The Start build passed, and both dependency audits found 0 advisories.
+- `smoke:security` passed.
+- `smoke:boundaries` passed 17 / 17 plus the MFA check, with the local sign-in off.
+- `test:e2e:local` passed **32 / 32 against the Start production build**.
+
+### Trade-off / follow-up
+
+- Production Google sign-in, logout, and account-switch acceptance is still manual and outstanding. Local tests cannot exercise hosted OAuth.
+- The suggest-metadata form (reader-proposed Open Library work merges and genre changes, reviewed by staff) was not ported; Start has duplicate reporting instead. It still needs a keep-or-drop decision.
+- Production covers: confirm `GOOGLE_BOOKS_API_KEY` on Vercel, deploy the cover migration, then run `pnpm covers:backfill --remote` (dry run) and `--write` with the production service-role key. Titles left `MISSING` need a staff-chosen cover; see the options in `docs/cover-sources.md`.
+- Ingested Google titles are public before staff review. This is now documented; whether to hold them back is a product decision.
+
+---
+
 ## Current verification contract
 
 Fast checks:
@@ -369,10 +454,12 @@ pnpm test
 pnpm build
 ```
 
-Clean local full-stack verification:
+Clean local full-stack verification (TanStack Start production build against local Supabase):
 
 ```bash
 pnpm test:e2e:local
+pnpm --dir apps/start smoke:security
+pnpm --dir apps/start smoke:boundaries   # needs a running Start build; local Supabase only
 ```
 
 Read-only hosted smoke verification:
@@ -398,6 +485,5 @@ Maintenance rules:
 - Add a dedicated writer-club browser journey.
 - Decide whether to implement or archive the earlier threaded-discussion prototype.
 - Build the planned verified public-domain reader from canonical title pages.
-- Map production callers before consolidating overlapping Google ingest actions.
 - Decide how long to retain the remaining `/track-reading` compatibility redirect.
 - Turn stored favorite genres into editable preferences or recommendation input.

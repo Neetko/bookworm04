@@ -1,4 +1,5 @@
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query"
+import { requireOnboardedReader } from "../features/auth/require-reader"
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router"
 import { BookOpen } from "lucide-react"
 import { useState } from "react"
@@ -12,6 +13,7 @@ import { BookCover } from "../components/book-cover"
 import ui from "../components/bookworm-ui.module.css"
 
 export const Route = createFileRoute("/diary_/$id")({
+  beforeLoad: requireOnboardedReader,
   validateSearch: normalizeDiarySearch,
   loaderDeps: ({ search }) => search,
   loader: async ({ params, context, deps }) => {
@@ -48,7 +50,7 @@ function DiaryDetailPage() {
       <div className={styles.detailGrid}>
         <div className={styles.detailCover}>
           {entry.coverUrl
-            ? <BookCover src={entry.coverUrl} alt={entry.title} width="140" height="187" sizes="140px" />
+            ? <BookCover src={entry.coverUrl} title={entry.title} alt={entry.title} width="140" height="187" sizes="140px" />
             : <span className={styles.coverFallback}><BookOpen size={32} aria-hidden="true" /></span>}
         </div>
         <div className={styles.detailInfo}>

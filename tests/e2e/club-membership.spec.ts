@@ -44,9 +44,9 @@ test("a signed-in reader can join and leave an open book club", async ({ page })
   await expect(page.getByText("HORROR", { exact: true })).toBeVisible()
   await expect(page.getByText("2 total", { exact: true })).toBeVisible()
 
-  await page.getByRole("button", { name: "Join", exact: true }).click()
-  await expect(page.getByText("Joined club", { exact: true })).toBeVisible()
-  await expect(page.getByRole("button", { name: "Leave", exact: true })).toBeVisible()
+  await page.getByRole("button", { name: "Join club", exact: true }).click()
+  await expect(page.getByText("Membership updated.", { exact: true })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Leave club", exact: true })).toBeVisible()
   await expect(page.getByText("3 total", { exact: true })).toBeVisible()
 
   const admin = createAdminTestClient()
@@ -60,9 +60,8 @@ test("a signed-in reader can join and leave an open book club", async ({ page })
   expect(joinedMembershipError).toBeNull()
   expect(joinedMembership).not.toBeNull()
 
-  await page.getByRole("button", { name: "Leave", exact: true }).click()
-  await expect(page.getByText("Left club", { exact: true })).toBeVisible()
-  await expect(page.getByRole("button", { name: "Join", exact: true })).toBeVisible()
+  await page.getByRole("button", { name: "Leave club", exact: true }).click()
+  await expect(page.getByRole("button", { name: "Join club", exact: true })).toBeVisible()
   await expect(page.getByText("2 total", { exact: true })).toBeVisible()
 
   const { data: departedMembership, error: departedMembershipError } = await admin

@@ -1,10 +1,10 @@
 import { useState, type FormEvent } from "react"
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router"
-import { BookOpen, ExternalLink, Headphones, ShoppingCart, Star } from "lucide-react"
+import { ExternalLink, Headphones, ShoppingCart, Star } from "lucide-react"
 import { getTitleDetail } from "../features/titles/catalog.functions"
 import type { CatalogDetail } from "../features/titles/catalog"
 import styles from "../features/titles/catalog.module.css"
-import { BookCover } from "../components/book-cover"
+import { BookCover, CoverCredit } from "../components/book-cover"
 import { TitleSocial } from "../features/titles/title-social"
 import { DuplicateReportDialog } from "../features/titles/duplicate-report-dialog"
 import { Dialog } from "../components/dialog"
@@ -170,11 +170,11 @@ function TitleDetailPage() {
       <main className={`${styles.main} ${styles.titleMain}`}>
         <div className={styles.detail}>
           <div className={styles.detailCover}>
-            {title.coverUrl ? <BookCover src={title.coverUrl} alt={`Cover of ${title.title}`} width="192" height="288" sizes="192px" decoding="async" /> : <BookOpen size={64} aria-hidden="true" />}
+            <BookCover src={title.coverUrl} title={title.title} alt={`Cover of ${title.title}`} width="192" height="288" sizes="192px" decoding="async" />
           </div>
           <div className={styles.detailText}>
             <div className={styles.detailHeading}>
-              <div><h1>{title.title}</h1><p className={styles.author}>by {title.author}</p></div>
+              <div><h1>{title.title}</h1><p className={styles.author}>by {title.author}</p><CoverCredit src={title.coverUrl} /></div>
               <div className={styles.readStatus}><ReadStatusButton title={title} /><p>Mark the title as read to leave a review and participate in the discussion.</p></div>
             </div>
             {title.genres.length ? <div className={styles.tags}>{title.genres.map((genre) => <span key={genre} data-genre={genre}>{genre}</span>)}</div> : null}

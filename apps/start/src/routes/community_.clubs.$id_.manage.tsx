@@ -1,10 +1,12 @@
 import { createFileRoute, Link, redirect, useRouter } from "@tanstack/react-router"
+import { requireOnboardedReader } from "../features/auth/require-reader"
 import { useState, type FormEvent } from "react"
 import { getClubManagement } from "../features/social/social.functions"
 import { GENRES } from "../features/titles/catalog"
 import styles from "../features/social/social.module.css"
 
 export const Route = createFileRoute("/community_/clubs/$id_/manage")({
+  beforeLoad: requireOnboardedReader,
   loader: async ({ params }) => {
     const result = await getClubManagement({ data: { id: params.id } })
     if (result.status === "unauthorized") throw redirect({ to: "/auth" })

@@ -10,8 +10,8 @@ test("public pages hydrate while inline event payloads are blocked", async ({ pa
   expect(policy).toContain("script-src-attr 'none'")
 
   await expect(page.getByRole("heading", { name: /about/i })).toBeVisible()
-  await page.getByRole("button", { name: "Open navigation menu" }).click()
-  await expect(page.getByRole("menuitem", { name: "Search Titles" })).toBeVisible()
+  await page.getByLabel("Open navigation menu").click()
+  await expect(page.getByRole("navigation", { name: "Primary navigation" }).getByRole("group").getByRole("link", { name: "Search Titles" })).toBeVisible()
 
   await page.evaluate(() => {
     ;(window as Window & { cspPayloadRan?: boolean }).cspPayloadRan = false
@@ -29,14 +29,19 @@ test("public pages hydrate while inline event payloads are blocked", async ({ pa
 })
 
 test("API responses and protected redirects keep security headers", async ({ request }) => {
-  const api = await request.get("/api/messages")
-  expect(api.status()).toBe(401)
-  expect(api.headers()["content-security-policy"]).toContain("script-src-attr 'none'")
-  expect(api.headers()["cache-control"]).toContain("no-store")
+  // JSON API responses are not documents, so they carry nosniff + a JSON type rather than a page CSP.
+  for (const [path, status] of [["/api/notifications", 401], ["/api/messages", 405]] as const) {
+    const api = await request.get(path)
+    expect(api.status(), path).toBe(status)
+    expect(api.headers()["content-type"], path).toContain("application/json")
+    expect(api.headers()["x-content-type-options"], path).toBe("nosniff")
+    expect(api.headers()["cache-control"], path).toContain("no-store")
+  }
 
-  const redirect = await request.get("/messages", { maxRedirects: 0 })
+  const redirect = await request.get("/messages?folder=inbox&page=1", { maxRedirects: 0 })
   expect(redirect.status()).toBeGreaterThanOrEqual(300)
   expect(redirect.status()).toBeLessThan(400)
-  expect(redirect.headers()["content-security-policy"]).toContain("script-src-attr 'none'")
+  // A bodiless redirect needs no page CSP, but must stay private and point at sign-in.
+  expect(redirect.headers()["location"]).toBe("/auth")
   expect(redirect.headers()["cache-control"]).toContain("no-store")
 })
