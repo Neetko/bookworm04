@@ -3,7 +3,9 @@ import type { QueryClient } from "@tanstack/react-query"
 import { SiteNavigation, SiteFooter } from "../components/site-navigation"
 import { getNavigationViewer } from "../components/site-navigation.functions"
 import "@fontsource/im-fell-english-sc/400.css"
+import "@fontsource/raleway/400.css"
 import "@fontsource/raleway/600.css"
+import "@fontsource/raleway/700.css"
 import "../styles/global.css"
 import {
   createRootRouteWithContext,
@@ -95,7 +97,7 @@ function Document({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="en" data-theme="dark" suppressHydrationWarning>
       <head>
-        <ScriptOnce children="try{if(localStorage.getItem('bookworm-theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}" />
+        <ScriptOnce>{"try{if(localStorage.getItem('bookworm-theme')==='light')document.documentElement.dataset.theme='light'}catch(e){}"}</ScriptOnce>
         <HeadContent />
       </head>
       <body>

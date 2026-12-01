@@ -1,6 +1,8 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query"
 import { createFileRoute, Link, redirect, useRouter } from "@tanstack/react-router"
 import { useState, type FormEvent } from "react"
+import { Dialog } from "../components/dialog"
+import ui from "../components/bookworm-ui.module.css"
 import { formatDate } from "../features/date-format"
 import type { MessageFolder } from "../features/messages/read.functions"
 import { messageListQuery } from "../features/messages/queries"
@@ -77,14 +79,21 @@ function MessagesPage() {
   }
   return (
     <main className={styles.shell}>
-      <div className={styles.heading}><div><h1>Messages</h1><p>Your private conversations</p></div><button className={styles.composeButton} type="button" onClick={() => setComposeOpen((open) => !open)}>New message</button></div>
-      {composeOpen && <form className={styles.compose} onSubmit={submitMessage}>
-        <label>Recipient username<input name="recipient" maxLength={100} autoComplete="off" /></label>
-        <label>Subject<input name="title" required maxLength={200} /></label>
-        <label>Message<textarea name="body" required maxLength={10_000} rows={6} /></label>
-        <div className={styles.composeActions}><button type="submit" name="status" value="sent" disabled={send.isPending}>{send.isPending ? "Saving…" : "Send"}</button><button type="submit" name="status" value="draft" disabled={send.isPending}>Save draft</button></div>
-      </form>}
-      {feedback && <p className={styles.feedback} role="status">{feedback}</p>}
+      <div className={styles.heading}><div><h1>Messages</h1><p>Your private conversations</p></div><button className={ui.button} type="button" onClick={() => { setFeedback(""); setComposeOpen(true) }}>New message</button></div>
+      <Dialog open={composeOpen} onDismiss={() => setComposeOpen(false)} title="New message" pending={send.isPending} wide>
+        <form className={ui.form} onSubmit={submitMessage}>
+          <label>Recipient username<input className={ui.field} name="recipient" maxLength={100} autoComplete="off" /></label>
+          <label>Subject<input className={ui.field} name="title" required maxLength={200} /></label>
+          <label>Message<textarea className={ui.field} name="body" required maxLength={10_000} rows={6} /></label>
+          {feedback && <p className={ui.error} role="alert">{feedback}</p>}
+          <div className={ui.footer}>
+            <button className={`${ui.button} ${ui.outline}`} type="button" onClick={() => setComposeOpen(false)} disabled={send.isPending}>Cancel</button>
+            <button className={ui.button} type="submit" name="status" value="sent" disabled={send.isPending}>{send.isPending ? "Saving…" : "Send"}</button>
+            <button className={`${ui.button} ${ui.outline}`} type="submit" name="status" value="draft" disabled={send.isPending}>Save draft</button>
+          </div>
+        </form>
+      </Dialog>
+      {!composeOpen && feedback && <p className={styles.feedback} role="status">{feedback}</p>}
       <nav className={styles.folders} aria-label="Message folders">
         {folders.map(([key, label]) => <Link key={key} to="/messages" search={{ folder: key, page: 1 }} className={key === folder ? styles.active : undefined}>{label} <span>{counts[key]}</span></Link>)}
       </nav>

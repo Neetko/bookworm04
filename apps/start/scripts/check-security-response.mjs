@@ -214,4 +214,23 @@ await inspectDiaryWrite("PATCH", {
   entryId: "00000000-0000-0000-0000-000000000000",
   noteText: "x".repeat(64_001),
 }, 413)
+
+async function inspectDuplicateReportWrite(path, payload, expectedStatus, origin = new URL(url).origin) {
+  const response = await fetch(new URL(path, url), {
+    method: "POST",
+    headers: { Origin: origin, "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  })
+  assert.equal(response.status, expectedStatus)
+  assert.equal(response.headers.get("cache-control"), "private, no-store, max-age=0")
+}
+
+const duplicateReportPath = "/api/titles/00000000-0000-4000-8000-000000000001/duplicate-report"
+const duplicateReport = { duplicateTitleId: "00000000-0000-4000-8000-000000000002" }
+await inspectDuplicateReportWrite(duplicateReportPath, duplicateReport, 401)
+await inspectDuplicateReportWrite(duplicateReportPath, duplicateReport, 403, "https://cross-origin.invalid")
+await inspectDuplicateReportWrite("/api/staff/title-duplicate-reports", {
+  reportId: "00000000-0000-4000-8000-000000000003",
+  action: "confirm",
+}, 403)
 console.log(`Security headers passed on public, 404, and mutation responses; ${first.scriptCount} scripts use each fresh nonce.`)

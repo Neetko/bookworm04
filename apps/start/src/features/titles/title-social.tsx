@@ -66,14 +66,12 @@ function ReviewerLink({ userId, username }: { userId: string | null; username: s
     : <span>{username ?? "Reader"}</span>
 }
 
-function LockedComposer({ area, signedIn }: { area: "reviews" | "discussion"; signedIn: boolean }) {
+function LockedDiscussion({ signedIn }: { signedIn: boolean }) {
   return <div className={styles.lockedComposer}>
     <span className={styles.lockIcon} aria-hidden="true"><Lock size={16} /></span>
     <div>
-      <strong>{area === "discussion" ? "Read-only discussion" : "Reviews unlock after reading"}</strong>
-      <p>{area === "discussion"
-        ? `${signedIn ? "Mark" : "Sign in and mark"} this title as read to post. You can still browse every discussion below.`
-        : `${signedIn ? "Mark" : "Sign in and mark"} this title as read to rate it and write a review.`}</p>
+      <strong>Read-only discussion</strong>
+      <p>{signedIn ? "Mark" : "Sign in and mark"} this title as read to post. You can still browse every discussion below.</p>
     </div>
   </div>
 }
@@ -96,7 +94,7 @@ function ReviewComposer({ title }: { title: CatalogDetail }) {
     setHtml(existing?.html ?? "")
   }, [existing?.id, existing?.rating, existing?.html])
 
-  if (!title.viewer.isRead) return <LockedComposer area="reviews" signedIn={title.viewer.signedIn} />
+  if (!title.viewer.isRead) return <p className={styles.reviewGate}>{title.viewer.signedIn ? "Mark" : "Sign in and mark"} this title as read to write a review.</p>
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -214,7 +212,7 @@ function ReviewsPanel({ title }: { title: CatalogDetail }) {
   return <div className={styles.socialPanel}>
     <ReviewComposer title={title} />
     {feedback ? <p className={styles.socialFeedback} role="status">{feedback}</p> : null}
-    {reviews.length === 0 ? <p className={styles.empty}>No reviews yet. Be the first to review it.</p> : <div className={styles.reviewsList}>
+    {reviews.length === 0 ? <p className={styles.reviewEmpty}>No reviews yet. Be the first to review!</p> : <div className={styles.reviewsList}>
       <p className={styles.resultCount}>{reviews.length === 1 ? "1 review" : `${reviews.length} reviews`}</p>
       {reviews.map((review) => <article className={styles.reviewRow} key={review.id}>
         <div className={styles.reviewHeader}>
@@ -244,7 +242,7 @@ function DiscussionComposer({ title }: { title: CatalogDetail }) {
   const [pending, setPending] = useState(false)
   const [feedback, setFeedback] = useState("")
 
-  if (!title.viewer.isRead) return <LockedComposer area="discussion" signedIn={title.viewer.signedIn} />
+  if (!title.viewer.isRead) return <LockedDiscussion signedIn={title.viewer.signedIn} />
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()

@@ -43,10 +43,26 @@ export const getModeratorAdmin = createServerFn({ method: "GET" })
     return { status: "ok" as const, role: auth.role, staff: (staffProfiles ?? []).filter((row) => row.auth_user_id).map(present).sort((a, b) => a.appRole.localeCompare(b.appRole) || (a.username ?? "").localeCompare(b.username ?? "")), results: searchRows.map(present), q: data.q }
   })
 
+type DuplicateReportTitle = { id: string; title: string; author: string }
+type DuplicateReport = {
+  id: string
+  title: DuplicateReportTitle
+  duplicate: DuplicateReportTitle
+  reporter: { username: string | null } | null
+}
+
 export const getSuggestionAdmin = createServerFn({ method: "GET" }).handler(async () => {
   const auth = await access("staff")
   if (auth.status !== "ok") return auth
-  const { data, error } = await auth.admin.from("suggestions").select("id,title_id,suggested_genres,algorithm_suggested_genres,admin_final_genres,created_at,title:titles!suggestions_title_id_fkey(id,title,author),suggested_by:user_profiles!suggestions_suggested_by_profile_id_fkey(username)").eq("status", "pending").order("created_at", { ascending: false }).limit(200)
+  const [{ data, error }, reports] = await Promise.all([
+    auth.admin.from("suggestions").select("id,title_id,suggested_genres,algorithm_suggested_genres,admin_final_genres,created_at,title:titles!suggestions_title_id_fkey(id,title,author),suggested_by:user_profiles!suggestions_suggested_by_profile_id_fkey(username)").eq("status", "pending").order("created_at", { ascending: false }).limit(200),
+    auth.admin.from("title_duplicate_reports").select(`
+      id,
+      title:titles!title_duplicate_reports_title_id_fkey(id,title,author),
+      duplicate:titles!title_duplicate_reports_duplicate_title_id_fkey(id,title,author),
+      reporter:user_profiles!title_duplicate_reports_reporter_profile_id_fkey(username)
+    `).eq("status", "pending").order("created_at", { ascending: false }).limit(200),
+  ])
   if (error) return { status: "unavailable" as const }
   type JoinedSuggestion = {
     id: string
@@ -59,7 +75,7 @@ export const getSuggestionAdmin = createServerFn({ method: "GET" }).handler(asyn
     suggested_by: { username: string | null } | Array<{ username: string | null }> | null
   }
   const suggestions = (data ?? []) as unknown as JoinedSuggestion[]
-  return { status: "ok" as const, role: auth.role, suggestions: suggestions.map((row) => {
+  return { status: "ok" as const, role: auth.role, duplicateReports: reports.error ? null : (reports.data ?? []) as unknown as DuplicateReport[], suggestions: suggestions.map((row) => {
     const title = Array.isArray(row.title) ? row.title[0] : row.title
     const suggestedBy = Array.isArray(row.suggested_by) ? row.suggested_by[0] : row.suggested_by
     return { id: row.id, titleId: row.title_id, title: title?.title, author: title?.author, suggestedBy: suggestedBy?.username, suggestedGenres: row.suggested_genres ?? [], algorithmGenres: row.algorithm_suggested_genres ?? [], finalGenres: row.admin_final_genres ?? [], createdAt: row.created_at }

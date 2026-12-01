@@ -1,45 +1,19 @@
-.page {
-  min-height: 100vh;
-  margin: 0;
-  background: var(--background);
-  color: var(--foreground);
-  font-family: "IM Fell English SC", Georgia, serif;
-}
-
-.page *, .page *::before, .page *::after { box-sizing: border-box; }
-.page h1, .page h2, .page p { margin-top: 0; }
-.page a { color: inherit; }
-.page a:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; }
-.skip { position: absolute; left: 1rem; top: -5rem; z-index: 10; padding: .6rem .9rem; background: var(--primary); color: var(--primary-foreground) !important; }
-.skip:focus { top: 1rem; }
-
-.header { border-bottom: 1px solid var(--border); }
-.nav { max-width: 80rem; height: 4rem; margin: auto; padding: 0 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-.brand { color: var(--foreground); font-size: 1.5rem; font-weight: 700; letter-spacing: .04em; text-decoration: none; }
-.links { display: flex; gap: 1.5rem; font: 600 .875rem/1.4 Raleway, Arial, sans-serif; }
-.links a { text-decoration: none; }
-.links a:hover { color: var(--primary); }
-
-.main { max-width: 64rem; margin: auto; padding: 4rem 1.5rem; }
-.intro { max-width: 42rem; margin: 0 auto 3rem; text-align: center; }
-.eyebrow { margin-bottom: .75rem; color: var(--primary); font: 700 .75rem/1.4 Raleway, Arial, sans-serif; letter-spacing: .2em; text-transform: uppercase; }
-.intro h1 { margin-bottom: 1.25rem; font-size: clamp(2.5rem, 6vw, 3.25rem); line-height: 1.1; }
-.lead { color: var(--bw-muted); font: 400 1.125rem/1.75 Raleway, Arial, sans-serif; }
-
-.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; }
-.card, .closing { border: 2px solid var(--border); border-radius: .3rem; background: var(--card); }
+.page { background: var(--background); color: var(--foreground); font-family: var(--font-display); }
+.main { max-width: 64rem; margin: auto; padding: 3rem 1rem; }
+.intro { margin: 0 auto 3rem; text-align: center; }
+.eyebrow { margin: 0 0 0.75rem; color: var(--primary); font: 600 0.75rem/1.4 var(--font-ui); letter-spacing: 0.2em; text-transform: uppercase; }
+.intro h1 { margin: 0; font-size: clamp(2.25rem, 6vw, 3rem); letter-spacing: -0.025em; line-height: 1.1; }
+.lead { max-width: 62ch; margin: 1.25rem auto 0; color: var(--muted-foreground); font: 400 1.125rem/1.75 var(--font-ui); }
+.grid { display: grid; gap: 2rem; }
+.card, .closing { border: 2px solid var(--border); border-radius: var(--card-radius); background: var(--card); box-shadow: var(--surface-shadow); }
 .card { padding: 1.5rem; }
-.number { display: block; margin-bottom: 1rem; color: var(--primary); font: 700 1rem/1.2 Raleway, Arial, sans-serif; }
-.card h2 { margin-bottom: .75rem; font-size: 1.35rem; line-height: 1.25; }
-.card p { margin-bottom: 0; color: var(--bw-muted); font: 400 1rem/1.75 Raleway, Arial, sans-serif; }
+.card svg { display: block; margin-bottom: 1rem; color: var(--primary); }
+.card h2 { margin: 0 0 0.75rem; font-size: 1.25rem; }
+.card p { margin: 0; color: var(--muted-foreground); font: 400 1rem/1.75 var(--font-ui); }
 .closing { margin-top: 3rem; padding: 2rem; text-align: center; }
-.closing h2 { margin-bottom: 1rem; font-size: 1.75rem; }
-.closing p { max-width: 45rem; margin: 0 auto; color: var(--bw-muted); font: 400 1.125rem/1.75 Raleway, Arial, sans-serif; }
-.footer { max-width: 80rem; margin: auto; padding: 1.5rem; display: flex; justify-content: space-between; color: var(--bw-muted); font: 400 .875rem/1.4 Raleway, Arial, sans-serif; }
-
-@media (max-width: 640px) {
-  .brand { font-size: 1.125rem; }
-  .main { padding: 3rem 1rem; }
-  .grid { grid-template-columns: 1fr; gap: 1rem; }
-  .closing { margin-top: 2rem; }
-}
+.closing h2 { margin: 0 0 1rem; font-size: 1.5rem; }
+.closing p { max-width: 48rem; margin: 0 auto; color: var(--muted-foreground); font: 400 1.125rem/1.75 var(--font-ui); }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin-top: 1.5rem; }
+@media (min-width: 40rem) { .main { padding-inline: 1.5rem; } }
+@media (min-width: 48rem) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 64rem) { .main { padding: 4rem 2rem; } }

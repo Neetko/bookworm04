@@ -1,10 +1,15 @@
-import { useEffect, useState, type FormEvent } from "react"
+import { useState, type FormEvent } from "react"
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router"
+import { BookOpen, ExternalLink, Headphones, ShoppingCart, Star } from "lucide-react"
 import { getTitleDetail } from "../features/titles/catalog.functions"
 import type { CatalogDetail } from "../features/titles/catalog"
 import styles from "../features/titles/catalog.module.css"
 import { BookCover } from "../components/book-cover"
 import { TitleSocial } from "../features/titles/title-social"
+import { DuplicateReportDialog } from "../features/titles/duplicate-report-dialog"
+import { Dialog } from "../components/dialog"
+import { ReadingProgressFields } from "../components/reading-progress-fields"
+import ui from "../components/bookworm-ui.module.css"
 
 export const Route = createFileRoute("/titles/$id")({
   loader: ({ params }) => getTitleDetail({ data: { id: params.id } }),
@@ -76,15 +81,6 @@ function ProgressDialog({ title }: { title: CatalogDetail }) {
   const [error, setError] = useState("")
   const [message, setMessage] = useState("")
 
-  useEffect(() => {
-    if (!open) return
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !pending) setOpen(false)
-    }
-    window.addEventListener("keydown", onKeyDown)
-    return () => window.removeEventListener("keydown", onKeyDown)
-  }, [open, pending])
-
   if (!title.viewer.signedIn) {
     return <Link to="/auth" className={`${styles.actionButton} ${styles.actionSecondary}`}>Sign in to track</Link>
   }
@@ -131,55 +127,33 @@ function ProgressDialog({ title }: { title: CatalogDetail }) {
     </button>
     {saved ? <span className={styles.progressSummary}>{saved.percent}% complete</span> : null}
     {message ? <span className={styles.actionMessage} role="status">{message}</span> : null}
-    {open ? <div className={styles.modalBackdrop} onMouseDown={(event) => {
-      if (event.target === event.currentTarget && !pending) setOpen(false)
-    }}>
-      <section className={styles.progressDialog} role="dialog" aria-modal="true" aria-labelledby="progress-title">
-        <div className={styles.dialogHeader}>
-          <div>
-            <p className={styles.eyebrow}>Reading diary</p>
-            <h2 id="progress-title">Track progress</h2>
-            <p>{title.title}</p>
-          </div>
-          <button type="button" className={styles.closeButton} onClick={() => setOpen(false)} disabled={pending} aria-label="Close">×</button>
-        </div>
-        <form onSubmit={submit} className={styles.progressForm}>
-          <div className={styles.modePicker} role="group" aria-label="Reading format">
-            <button type="button" className={mode === "pages" ? styles.modeActive : ""} onClick={() => setMode("pages")}>Pages</button>
-            <button type="button" className={mode === "audiobook" ? styles.modeActive : ""} onClick={() => setMode("audiobook")}>Audiobook</button>
-          </div>
-          {mode === "pages" ? <div className={styles.progressFields}>
-            <label>Current page<input type="number" min="0" max={totalPages || undefined} value={currentPage} onChange={(event) => setCurrentPage(Number(event.target.value))} required /></label>
-            <label>Total pages<input type="number" min="1" value={totalPages} onChange={(event) => setTotalPages(Number(event.target.value))} required /></label>
-          </div> : <div className={styles.progressFields}>
-            <label>Minutes listened<input type="number" min="0" max={totalMinutes || undefined} value={minutesListened} onChange={(event) => setMinutesListened(Number(event.target.value))} required /></label>
-            <label>Total minutes<input type="number" min="1" value={totalMinutes} onChange={(event) => setTotalMinutes(Number(event.target.value))} required /></label>
-          </div>}
-          <label className={styles.noteField}>Diary note<textarea value={noteText} maxLength={10_000} onChange={(event) => setNoteText(event.target.value)} placeholder="Add a note about this reading session…" /></label>
-          {error ? <p className={styles.formError} role="alert">{error}</p> : null}
-          <div className={styles.dialogActions}>
+    <Dialog open={open} onDismiss={() => setOpen(false)} title="Track progress" description={title.title} pending={pending}>
+        <form onSubmit={submit} className={ui.form}>
+          <ReadingProgressFields mode={mode} current={mode === "pages" ? currentPage : minutesListened} total={mode === "pages" ? totalPages : totalMinutes} onModeChange={setMode} onCurrentChange={mode === "pages" ? setCurrentPage : setMinutesListened} onTotalChange={mode === "pages" ? setTotalPages : setTotalMinutes} />
+          <label>Diary note<textarea className={ui.field} value={noteText} rows={4} maxLength={10_000} onChange={(event) => setNoteText(event.target.value)} placeholder="Add a note about this reading session…" /></label>
+          {error ? <p className={ui.error} role="alert">{error}</p> : null}
+          <div className={ui.footer}>
             <button type="button" className={`${styles.actionButton} ${styles.actionSecondary}`} onClick={() => setOpen(false)} disabled={pending}>Cancel</button>
             <button type="submit" className={`${styles.actionButton} ${styles.actionPrimary}`} disabled={pending || invalid}>{pending ? "Saving…" : "Save progress"}</button>
           </div>
         </form>
-      </section>
-    </div> : null}
+    </Dialog>
   </div>
 }
 
 function TitleActions({ title }: { title: CatalogDetail }) {
   return <div className={styles.titleActions}>
     <div className={styles.readingActions}>
-      <ReadStatusButton title={title} />
       <ProgressDialog title={title} />
+      <DuplicateReportDialog key={title.id} title={title} signedIn={title.viewer.signedIn} />
     </div>
     <div className={styles.shopActions}>
       <span>Shop</span>
       <a className={`${styles.actionButton} ${styles.actionSecondary}`} href={title.shop.amazonUrl} target="_blank" rel="noopener noreferrer">
-        <span aria-hidden="true">▣</span> Amazon <small aria-hidden="true">↗</small>
+        <ShoppingCart size={15} aria-hidden="true" /> Amazon <ExternalLink size={12} aria-hidden="true" />
       </a>
       <a className={`${styles.actionButton} ${styles.actionSecondary}`} href={title.shop.audibleUrl} target="_blank" rel="noopener noreferrer">
-        <span aria-hidden="true">◖</span> Audible <small aria-hidden="true">↗</small>
+        <Headphones size={15} aria-hidden="true" /> Audible <ExternalLink size={12} aria-hidden="true" />
       </a>
     </div>
   </div>
@@ -193,26 +167,28 @@ function TitleDetailPage() {
 
   return (
     <div className={styles.page}>
-      <main className={styles.main}>
-        <Link to="/search-titles" search={{ q: "", title: "", author: "", genres: "", includeExternal: false }} className={styles.back}>← Back to catalog</Link>
+      <main className={`${styles.main} ${styles.titleMain}`}>
         <div className={styles.detail}>
           <div className={styles.detailCover}>
-            {title.coverUrl ? <BookCover src={title.coverUrl} alt={`Cover of ${title.title}`} width="260" height="390" sizes="(max-width: 700px) 60vw, 260px" decoding="async" /> : <span aria-hidden="true">B</span>}
+            {title.coverUrl ? <BookCover src={title.coverUrl} alt={`Cover of ${title.title}`} width="192" height="288" sizes="192px" decoding="async" /> : <BookOpen size={64} aria-hidden="true" />}
           </div>
           <div className={styles.detailText}>
-            <p className={styles.eyebrow}>Bookworm title</p>
-            <h1>{title.title}</h1>
-            <p className={styles.author}>by {title.author}</p>
-            <div className={styles.detailMeta}>
-              {title.year ? <span>Published {title.year}</span> : null}
-              {average ? <span>{average}/10 · {title.reviews.length} reviews</span> : <span>No reviews yet</span>}
+            <div className={styles.detailHeading}>
+              <div><h1>{title.title}</h1><p className={styles.author}>by {title.author}</p></div>
+              <div className={styles.readStatus}><ReadStatusButton title={title} /><p>Mark the title as read to leave a review and participate in the discussion.</p></div>
             </div>
             {title.genres.length ? <div className={styles.tags}>{title.genres.map((genre) => <span key={genre} data-genre={genre}>{genre}</span>)}</div> : null}
+            <div className={styles.detailMeta}>
+              <strong><Star size={20} aria-hidden="true" />{average ? `${average}/10` : "Unrated"}</strong>
+              <span>({title.reviews.length} {title.reviews.length === 1 ? "review" : "reviews"})</span>
+              {title.year ? <span>Published {title.year}</span> : null}
+            </div>
             {title.description ? <p className={styles.description}>{title.description}</p> : null}
             <TitleActions title={title} />
           </div>
         </div>
         <TitleSocial title={title} />
+        <Link to="/search-titles" search={{ q: "", title: "", author: "", genres: "", includeExternal: false }} className={styles.back}>← Back to catalog</Link>
       </main>
     </div>
   )

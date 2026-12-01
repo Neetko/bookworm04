@@ -1,21 +1,21 @@
-.page { min-height: 100vh; background: var(--bw-background); color: var(--bw-text); font-family: Raleway, Arial, sans-serif; }
+.page { color: var(--foreground); font-family: var(--font-display); }
 .header { border-bottom: 1px solid var(--bw-border); padding: 1.2rem max(1.2rem, calc((100vw - 1100px)/2)); display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .brand { color: var(--bw-text); text-decoration: none; font-family: Georgia, serif; font-size: 1.35rem; letter-spacing: .1em; }
 .nav { display: flex; gap: 1.25rem; flex-wrap: wrap; }
 .nav a { color: var(--bw-muted); text-decoration: none; font-size: .88rem; }
 .nav a:hover, .link:hover { color: var(--bw-text); text-decoration: underline; }
-.main { max-width: 1100px; margin: 0 auto; padding: 3rem 1.25rem 6rem; }
+.main { max-width: 80rem; margin-inline: auto; padding: 2rem 1rem 3rem; color: var(--foreground); font-family: var(--font-display); }
 .eyebrow { color: var(--bw-primary); font-size: .73rem; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; }
-.title { margin: .55rem 0 1rem; font-family: Georgia, serif; font-weight: 400; font-size: clamp(2.3rem, 5vw, 4.4rem); line-height: 1.08; }
-.lead { color: var(--bw-muted); line-height: 1.65; max-width: 68ch; }
+.title { margin: 0; font: 700 1.875rem/1.2 var(--font-display); letter-spacing: -0.025em; }
+.lead { margin: 0.25rem 0 1.5rem; color: var(--muted-foreground); line-height: 1.5; max-width: 68ch; }
 .filters { display: flex; gap: .7rem; flex-wrap: wrap; margin: 2rem 0; }
 .input, .select { border: 1px solid var(--bw-border); background: var(--bw-card); color: var(--bw-text); padding: .8rem .95rem; border-radius: 3px; font: inherit; }
-.input { min-width: min(100%, 18rem); flex: 1; }
-.button { background: var(--bw-primary); color: var(--bw-primary-text); border: 0; padding: .8rem 1.15rem; border-radius: 3px; font: inherit; font-weight: 700; cursor: pointer; }
+.input { composes: field from "../../components/bookworm-ui.module.css"; min-width: min(100%, 12rem); flex: 1; }
+.button { composes: button from "../../components/bookworm-ui.module.css"; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-top: 2rem; }
-.card { border: 1px solid var(--bw-border); background: var(--bw-card); border-radius: 4px; padding: 1.35rem; }
-.card h2 { margin: .2rem 0 .6rem; font-family: Georgia, serif; font-weight: 400; font-size: 1.6rem; }
-.card p { color: var(--bw-muted); line-height: 1.55; }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--card-radius); box-shadow: var(--surface-shadow);padding: 1.5rem; }
+.card h2 { margin: 0 0 0.75rem; font: 600 1.25rem/1.3 var(--font-display); }
+.card p { color: var(--muted-foreground); font: 400 0.875rem/1.5 var(--font-ui); }
 .link { color: var(--bw-text); text-decoration: none; }
 .meta { color: var(--bw-muted); font-size: .84rem; }
 .chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1rem; }
@@ -29,8 +29,8 @@
 .profile { display: flex; align-items: center; gap: 1.1rem; margin: 1.6rem 0; }
 .profile .avatar { width: 5rem; height: 5rem; }
 .muted { color: var(--bw-muted); }
-.sectionTitle { font-family: Georgia, serif; font-weight: 400; font-size: 1.7rem; margin: .2rem 0 1rem; }
-.empty { border: 1px solid var(--bw-border); color: var(--bw-muted); padding: 2rem; margin-top: 2rem; }
+.sectionTitle { margin: 0 0 0.75rem; font: 600 1.25rem/1.3 var(--font-display); }
+.empty { background: var(--card); border: 1px solid var(--border); border-radius: var(--card-radius); box-shadow: var(--surface-shadow);color: var(--muted-foreground); text-align: center; padding: 2.5rem 1rem; margin-top: 2rem; }
 .actions { display: flex; gap: .7rem; align-items: center; margin: 1.3rem 0; }
 .form { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
 .form label { display: grid; gap: .4rem; color: var(--bw-muted); }
@@ -48,3 +48,32 @@
 .writerText { white-space: pre-wrap; font-family: Georgia, serif; font-size: 1.08rem; line-height: 1.85; }
 summary { cursor: pointer; }
 @media (max-width: 700px) { .header { align-items: flex-start; flex-direction: column; } .main { padding-top: 2rem; } .columns { grid-template-columns: 1fr; } }
+
+.communityControls { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.communityFilters { display: grid; gap: 0.75rem; flex: 1 1 38rem; min-width: 0; }
+.clubFilters { display: flex; flex-wrap: wrap; gap: 0.75rem; max-width: 42rem; }
+.clubFilters > label:first-child { flex: 1 1 12rem; }
+.typeToggle { display: inline-flex; }
+.typeToggle input:checked + span { background: var(--primary); color: var(--primary-foreground); }
+.typeToggle input:focus-visible + span { outline: 2px solid var(--ring); outline-offset: 2px; }
+.createGenres p { margin: 0 0 0.5rem; }
+.clubGrid { grid-template-columns: minmax(0, 1fr); }
+.clubCard { display: flex; flex-direction: column; gap: 0.75rem; min-width: 0; padding: 1.5rem; border: 1px solid var(--border); border-radius: var(--card-radius); background: var(--card); color: var(--card-foreground); text-decoration: none; box-shadow: var(--surface-shadow); transition: transform 200ms ease; }
+.clubCard:hover { transform: scale(1.015); }
+.clubCardHeading { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
+.clubCardHeading h2 { margin: 0 0 0.5rem; font: 600 1.25rem/1.25 var(--font-display); overflow-wrap: anywhere; }
+.clubCardHeading img { flex: none; object-fit: cover; border-radius: 50%; }
+.clubBadges { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.clubBadges span { border: 1px solid var(--border); border-radius: 999px; padding: 0.125rem 0.625rem; font-size: 0.75rem; }
+.clubBadges span[data-writer="false"] { border-color: transparent; background: var(--primary); color: var(--primary-foreground); }
+.clubBadges span[data-writer="true"] { border-color: transparent; background: var(--secondary); color: var(--secondary-foreground); }
+.clubCard p, .clubCard small { margin: 0; color: var(--muted-foreground); font: 400 0.875rem/1.5 var(--font-ui); }
+.clubCard p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+@media (min-width: 40rem) {
+  .main { padding-inline: 1.5rem; }
+  .clubGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 64rem) {
+  .main { padding-inline: 2rem; }
+  .clubGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

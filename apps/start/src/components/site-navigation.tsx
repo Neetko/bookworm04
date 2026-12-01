@@ -1,8 +1,11 @@
 import { Link, useRouterState } from "@tanstack/react-router"
 import { Bell, BookOpen, LogOut, Mail, Menu, User } from "lucide-react"
-import { useEffect, useState, type FocusEvent, type KeyboardEvent } from "react"
+import { useEffect, useState, type FocusEvent, type KeyboardEvent, type MouseEvent } from "react"
 import { NOTIFICATION_COUNTS_CHANGED_EVENT } from "../features/notifications/events"
 import { normalizeCatalogSearch } from "../features/titles/catalog"
+import { GoogleAuthForm } from "../features/auth/google-auth-form"
+import { Dialog } from "./dialog"
+import ui from "./bookworm-ui.module.css"
 import type { NavigationViewer } from "./site-navigation.functions"
 import { ThemeToggle } from "./theme-toggle"
 import styles from "./site-navigation.module.css"
@@ -95,6 +98,19 @@ function AccountMenu({ viewer, location }: { viewer: NavigationViewer; location:
 
 export function SiteNavigation({ viewer }: { viewer: NavigationViewer | null }) {
   const { pathname, href } = useRouterState({ select: (state) => state.resolvedLocation ?? state.location })
+  const [authMode, setAuthMode] = useState<"signin" | "signup" | null>(null)
+
+  function showAuth(event: MouseEvent<HTMLAnchorElement>, mode: "signin" | "signup") {
+    if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return
+    event.preventDefault()
+    const menu = event.currentTarget.closest("details")
+    if (menu) {
+      menu.open = false
+      menu.querySelector("summary")?.focus()
+    }
+    setAuthMode(mode)
+  }
+
   const links = <>
     <Link to="/" activeOptions={{ exact: true }}>Home</Link>
     <Link to="/search-titles" search={titlesSearch}>Search Titles</Link>
@@ -107,7 +123,7 @@ export function SiteNavigation({ viewer }: { viewer: NavigationViewer | null }) 
     <header className={styles.header}>
       <nav className={styles.nav} aria-label="Primary navigation">
         <Link className={styles.brand} to="/" aria-label="Bookworm home" activeOptions={{ exact: true }}>
-          <BookOpen size={30} aria-hidden="true" />
+          <BookOpen size={32} aria-hidden="true" />
           <span>BOOKWORM</span>
         </Link>
         <div className={styles.actions}>
@@ -115,14 +131,27 @@ export function SiteNavigation({ viewer }: { viewer: NavigationViewer | null }) 
           <div className={styles.links}>{links}</div>
           {viewer
             ? <AccountMenu key={viewer.profileId ?? "new-account"} viewer={viewer} location={href} />
-            : pathname !== "/auth" && <Link className={styles.signIn} to="/auth" search={{}}>Sign in</Link>}
+            : pathname !== "/auth" && <div className={styles.guestActions}>
+              <Link className={`${ui.button} ${ui.outline}`} to="/auth" search={{}} onClick={(event) => showAuth(event, "signin")}>Sign in</Link>
+              <Link className={ui.button} to="/auth" search={{ mode: "signup" }} onClick={(event) => showAuth(event, "signup")}>Sign up</Link>
+            </div>}
           <details className={`${styles.disclosure} ${styles.mobile}`} name="site-navigation" key={href} onBlur={closeOnBlur} onKeyDown={closeOnEscape}>
             <summary aria-label="Open navigation menu"><Menu size={20} aria-hidden="true" /></summary>
-            <div className={styles.dropdown}>{links}</div>
+            <div className={styles.dropdown}>
+              {links}
+              {!viewer && pathname !== "/auth" && <div className={styles.mobileAuth}>
+                <Link to="/auth" search={{}} onClick={(event) => showAuth(event, "signin")}>Sign in</Link>
+                <Link to="/auth" search={{ mode: "signup" }} onClick={(event) => showAuth(event, "signup")}>Sign up</Link>
+              </div>}
+            </div>
           </details>
         </div>
       </nav>
     </header>
+    <Dialog open={Boolean(authMode)} onDismiss={() => setAuthMode(null)} title={authMode === "signup" ? "Join Bookworm" : "Sign in to Bookworm"} description={authMode === "signup" ? "Create your account with Google." : "Continue with your Google account."}>
+      <GoogleAuthForm mode={authMode ?? "signin"} />
+      <p className={styles.authSwitch}>{authMode === "signup" ? "Already have an account?" : "New to Bookworm?"}{" "}<button type="button" onClick={() => setAuthMode(authMode === "signup" ? "signin" : "signup")}>{authMode === "signup" ? "Sign in" : "Sign up"}</button></p>
+    </Dialog>
   </>
 }
 
