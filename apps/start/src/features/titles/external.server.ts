@@ -133,7 +133,7 @@ export async function searchExternalCatalog(input: CatalogSearch): Promise<{ sta
   const parsed = [...unique.values()].slice(0, 12)
   // Google gives the edition year; prefer the work's first publication year from Open Library.
   const firstYears = await firstPublishYearsByIsbn(parsed.flatMap((title) => title.isbn ? [title.isbn] : []))
-  const titles = parsed.map(({ isbn, ...title }) => ({ ...title, year: earliestYear(title.year, isbn ? firstYears.get(isbn) : null) }))
+  const titles = parsed.map(({ isbn, ...title }) => ({ ...title, year: earliestYear(title.year, isbn ? firstYears.get(isbn.toUpperCase()) : null) }))
   const admin = createAdminSupabaseClient()
   const mapped = new Map<string, string>()
   if (admin && titles.length) {

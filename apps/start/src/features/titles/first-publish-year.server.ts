@@ -44,19 +44,21 @@ async function searchOpenLibrary(params: Record<string, string>): Promise<OpenLi
   }
 }
 
+const cleanIsbn = (isbn: string) => isbn.replace(/[\s-]/g, "").toUpperCase()
+
 const docIsbns = (doc: OpenLibraryDoc) =>
   Array.isArray(doc.isbn) ? doc.isbn.filter((isbn): isbn is string => typeof isbn === "string").map((isbn) => isbn.replace(/[\s-]/g, "")) : []
 
 /** One Open Library request for many ISBNs; returns ISBN → first publish year of its work. */
 export async function firstPublishYearsByIsbn(isbns: string[]): Promise<Map<string, number>> {
-  const wanted = [...new Set(isbns.filter((isbn) => /^(?:\d{13}|\d{9}[\dXx])$/.test(isbn)))].slice(0, 20)
+  const wanted = [...new Set(isbns.map(cleanIsbn).filter((isbn) => /^(?:\d{13}|\d{9}[\dX])$/.test(isbn)))].slice(0, 20)
   const years = new Map<string, number>()
   if (!wanted.length) return years
   const docs = await searchOpenLibrary({ q: wanted.map((isbn) => `isbn:${isbn}`).join(" OR "), limit: "40" })
   for (const doc of docs) {
     const year = validYear(doc.first_publish_year)
     if (year === null) continue
-    const editions = new Set(docIsbns(doc))
+    const editions = new Set(docIsbns(doc).map(cleanIsbn))
     for (const isbn of wanted) {
       if (editions.has(isbn)) years.set(isbn, earliestYear(years.get(isbn), year) ?? year)
     }
@@ -70,7 +72,8 @@ export async function firstPublishYearByTitle(title: string, author: string): Pr
   if (!wantedTitle) return null
   const wantedAuthor = normalize(author)
   const docs = await searchOpenLibrary({ title: title.slice(0, 200), ...(wantedAuthor && author !== "Unknown author" ? { author: author.slice(0, 200) } : {}), limit: "10" })
-  const matches = docs.filter((doc) => {
+  // Open Library ranks the canonical work first; later loose matches can carry bad dates.
+  const match = docs.find((doc) => {
     if (typeof doc.title !== "string") return false
     const docTitle = normalize(doc.title)
     if (docTitle !== wantedTitle && !docTitle.startsWith(`${wantedTitle} `)) return false
@@ -79,12 +82,12 @@ export async function firstPublishYearByTitle(title: string, author: string): Pr
     const surname = wantedAuthor.split(" ").at(-1) ?? wantedAuthor
     return authors.some((name) => name.includes(surname))
   })
-  return earliestYear(...matches.map((doc) => validYear(doc.first_publish_year)))
+  return match ? validYear(match.first_publish_year) : null
 }
 
 export async function lookupFirstPublishYear(input: { title: string; author: string; isbn: string | null }): Promise<number | null> {
   if (input.isbn) {
-    const byIsbn = (await firstPublishYearsByIsbn([input.isbn])).get(input.isbn)
+    const byIsbn = (await firstPublishYearsByIsbn([input.isbn])).get(cleanIsbn(input.isbn))
     if (byIsbn) return byIsbn
   }
   return firstPublishYearByTitle(input.title, input.author)
