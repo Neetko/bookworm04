@@ -146,20 +146,19 @@ function SearchTitlesPage() {
 }
 
 function CatalogResult({ title, localId, genres, children }: {
-  title: { title: string; author: string; description: string | null; coverUrl: string | null }
+  title: { title: string; author: string; year: number | null; coverUrl: string | null }
   localId: string | null
   genres?: Genre[]
   children?: ReactNode
 }) {
-  const description = title.description?.replace(/<[^>]*>/g, " ").trim()
   return <article className={styles.result} data-local={Boolean(localId)}>
     {localId && <Link className={styles.resultLink} aria-label={`Open ${title.title}`} to="/titles/$id" params={{ id: localId }} preload="intent" />}
     <div className={styles.cover}>{title.coverUrl ? <BookCover src={title.coverUrl} alt="" width="216" height="324" sizes="(min-width: 1280px) 216px, (min-width: 1120px) 17vw, (min-width: 896px) 22vw, (min-width: 640px) 28vw, 44vw" loading="lazy" decoding="async" /> : <BookOpen size={42} aria-hidden="true" />}</div>
     <div className={styles.resultBody}>
       <h2>{title.title}</h2>
       <p>by {title.author}</p>
+      {title.year ? <p className={styles.resultYear}>First published {title.year}</p> : null}
       {genres && <GenreDots genres={genres} />}
-      {description && <p className={styles.resultDescription}>{description}</p>}
       {children && <div className={styles.resultActions}>{children}</div>}
     </div>
   </article>
