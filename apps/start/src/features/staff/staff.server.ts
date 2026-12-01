@@ -30,6 +30,15 @@ export async function handleStaffMfa(request: Request) {
   if (!body.ok) return json({ error: body.error }, body.status)
   const source = body.value && typeof body.value === "object" ? body.value as Record<string, unknown> : {}
   if (source.action === "enroll") {
+    // Drop abandoned setups first: their secrets may have been seen, and a leftover
+    // factor with the same friendly name would block a fresh enrollment.
+    const { data: factors, error: listError } = await actor.supabase.auth.mfa.listFactors()
+    if (listError) return json({ error: "Could not load authenticator settings" }, 500)
+    if (factors.totp.some((factor) => factor.status === "verified")) return json({ error: "An authenticator is already set up" }, 409)
+    for (const factor of factors.all.filter((item) => item.factor_type === "totp" && item.status === "unverified")) {
+      const { error: unenrollError } = await actor.supabase.auth.mfa.unenroll({ factorId: factor.id })
+      if (unenrollError) return json({ error: "Could not reset the previous authenticator setup" }, 500)
+    }
     const { data, error } = await actor.supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: "Bookworm staff" })
     if (error || !data.totp?.qr_code || !data.totp.secret) return json({ error: error?.message ?? "Could not start authenticator setup" }, 400)
     return json({ factorId: data.id, qrCode: data.totp.qr_code, secret: data.totp.secret })
