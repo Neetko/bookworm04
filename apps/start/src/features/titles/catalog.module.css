@@ -17,10 +17,10 @@
   --book-gap: clamp(0.75rem, 2vw, 1.5rem);
   /* Pixel-art shelf: 8 art pixels tall, drawn at whole-pixel scale (2x, then 3x) so it stays crisp. */
   --rail-height: 16px;
-  /* Contrast shelf: pale ledge on the dark theme, ink ledge on the light theme. */
-  --shelf-left: url("/shelves/dither-ledge/pale/left.svg");
-  --shelf-mid: url("/shelves/dither-ledge/pale/mid.svg");
-  --shelf-right: url("/shelves/dither-ledge/pale/right.svg");
+  /* Token plank: each theme's plank is coloured from that theme's own tokens. */
+  --shelf-left: url("/shelves/token-plank/dark/left.svg");
+  --shelf-mid: url("/shelves/token-plank/dark/mid.svg");
+  --shelf-right: url("/shelves/token-plank/dark/right.svg");
   display: grid;
   grid-template-columns: repeat(var(--books-per-shelf), minmax(0, 1fr));
   gap: 2rem var(--book-gap);
@@ -53,9 +53,9 @@
 @media (width < 640px) { .result:nth-child(2n + 1) .cover::after { content: ""; } }
 @media (width >= 640px) { .results { --rail-height: 24px; } }
 :global(:root[data-theme="light"]) .results {
-  --shelf-left: url("/shelves/dither-ledge/ink/left.svg");
-  --shelf-mid: url("/shelves/dither-ledge/ink/mid.svg");
-  --shelf-right: url("/shelves/dither-ledge/ink/right.svg");
+  --shelf-left: url("/shelves/token-plank/light/left.svg");
+  --shelf-mid: url("/shelves/token-plank/light/mid.svg");
+  --shelf-right: url("/shelves/token-plank/light/right.svg");
 }
 @media (640px <= width < 896px) {
   .results { --books-per-shelf: 3; }
@@ -73,8 +73,8 @@
 .resultBody { min-width: 0; padding: calc(var(--rail-height) + 0.5rem) 0.25rem 0; overflow-wrap: anywhere; }
 .resultBody h2 { margin: 0 0 0.25rem; font: 600 clamp(1.05rem, 2vw, 1.25rem)/1.2 var(--font-display); letter-spacing: 0.055em; }
 .resultBody p { margin: 0 0 0.5rem; color: var(--muted-foreground); font-size: 0.875rem; }
-.resultBody p:not(.resultDescription) { letter-spacing: 0.11em; }
-.resultBody .resultDescription { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; margin: 0.5rem 0 0; font: 400 0.8125rem/1.5 var(--font-ui); }
+.resultBody p { letter-spacing: 0.11em; }
+.resultBody .resultYear { margin-top: -0.25rem; font-size: 0.8125rem; letter-spacing: 0.06em; opacity: 0.85; }
 .resultActions { display: flex; align-items: center; flex-wrap: wrap; gap: 0.625rem; margin-top: 0.75rem; }
 
 .back { display: inline-block; margin-top: 1.5rem; color: var(--muted-foreground); font: 400 0.875rem/1.4 var(--font-display); }

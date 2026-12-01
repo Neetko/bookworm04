@@ -3,6 +3,7 @@ import { readBoundedJson } from "../../server/bounded-json.server"
 import { safePublicImageUrl } from "../../server/images.server"
 import { createRequestSupabaseClient } from "../../server/supabase.server"
 import { GENRES, normalizeGenres, type CatalogSearch, type Genre } from "./catalog"
+import { earliestYear, firstPublishYearsByIsbn, lookupFirstPublishYear } from "./first-publish-year.server"
 
 type GoogleVolume = {
   id?: unknown
@@ -51,7 +52,9 @@ function parseIsbn(value: unknown) {
   return null
 }
 
-function toExternalTitle(raw: unknown): Omit<ExternalCatalogTitle, "localTitleId"> | null {
+type ParsedExternalTitle = Omit<ExternalCatalogTitle, "localTitleId"> & { isbn: string | null }
+
+function toExternalTitle(raw: unknown): ParsedExternalTitle | null {
   if (!raw || typeof raw !== "object") return null
   const item = raw as GoogleVolume
   const volumeId = cleanText(item.id, 200)
@@ -67,6 +70,7 @@ function toExternalTitle(raw: unknown): Omit<ExternalCatalogTitle, "localTitleId
     description: cleanText(item.volumeInfo?.description, 20_000) || null,
     coverUrl: safePublicImageUrl(rawCover),
     year: parseYear(item.volumeInfo?.publishedDate),
+    isbn: parseIsbn(item.volumeInfo?.industryIdentifiers),
   }
 }
 
@@ -121,12 +125,15 @@ export async function searchExternalCatalog(input: CatalogSearch): Promise<{ sta
   const payload = await fetchGoogleJson(url) as GoogleList | null
   if (!payload || typeof payload !== "object") return { status: "unavailable", titles: [] }
   const items = Array.isArray(payload.items) ? payload.items : []
-  const unique = new Map<string, Omit<ExternalCatalogTitle, "localTitleId">>()
+  const unique = new Map<string, ParsedExternalTitle>()
   for (const item of items) {
     const parsed = toExternalTitle(item)
     if (parsed && !unique.has(parsed.volumeId)) unique.set(parsed.volumeId, parsed)
   }
-  const titles = [...unique.values()].slice(0, 12)
+  const parsed = [...unique.values()].slice(0, 12)
+  // Google gives the edition year; prefer the work's first publication year from Open Library.
+  const firstYears = await firstPublishYearsByIsbn(parsed.flatMap((title) => title.isbn ? [title.isbn] : []))
+  const titles = parsed.map(({ isbn, ...title }) => ({ ...title, year: earliestYear(title.year, isbn ? firstYears.get(isbn) : null) }))
   const admin = createAdminSupabaseClient()
   const mapped = new Map<string, string>()
   if (admin && titles.length) {
@@ -141,8 +148,7 @@ async function fetchGoogleVolume(volumeId: string) {
   if (!payload || typeof payload !== "object") return null
   const title = toExternalTitle(payload)
   if (!title || title.volumeId !== volumeId) return null
-  const info = (payload as GoogleVolume).volumeInfo
-  return { ...title, isbn: parseIsbn(info?.industryIdentifiers) }
+  return title
 }
 
 export async function handleExternalCatalogIngest(request: Request) {
@@ -168,7 +174,8 @@ export async function handleExternalCatalogIngest(request: Request) {
     titleId = duplicate?.id as string | undefined
   }
   if (!titleId) {
-    const { data, error } = await admin.from("titles").insert({ title: volume.title, author: volume.author, description: volume.description, cover_image_url: volume.coverUrl, published_year: volume.year, isbn: volume.isbn }).select("id").single()
+    const firstYear = await lookupFirstPublishYear(volume)
+    const { data, error } = await admin.from("titles").insert({ title: volume.title, author: volume.author, description: volume.description, cover_image_url: volume.coverUrl, published_year: earliestYear(volume.year, firstYear), isbn: volume.isbn }).select("id").single()
     if (error || !data?.id) return json({ error: "Could not create catalog title" }, 500)
     titleId = data.id
     insertedTitleId = data.id
