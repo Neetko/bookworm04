@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 32" preserveAspectRatio="none" role="img" aria-labelledby="name">
+  <title id="name">Walnut bevel bookshelf</title>
+  <defs>
+    <linearGradient id="face" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#966245"/>
+      <stop offset=".14" stop-color="#75472f"/>
+      <stop offset=".85" stop-color="#55301f"/>
+      <stop offset="1" stop-color="#3f2419"/>
+    </linearGradient>
+  </defs>
+  <path fill="#160c08" opacity=".22" d="M10 24h700l-8 7H18z"/>
+  <path fill="#8b593b" d="M13 1h694l12 6H1z"/>
+  <path fill="url(#face)" d="M1 7h718v13q0 3-3 3H4q-3 0-3-3z"/>
+  <path fill="none" stroke="#be9068" stroke-opacity=".6" d="M3 8h714"/>
+  <path fill="none" stroke="#b68461" stroke-opacity=".2" d="M14 13c50 0 67-3 116-2s64 4 113 3 107-3 177-2 113 3 172 1 77-1 116 0M16 17c64-3 105-3 166-1s112 2 170 1 92-2 152-1 134 1 199-1"/>
+  <path fill="none" stroke="#2d180f" stroke-opacity=".5" d="M5 21h710"/>
+</svg>

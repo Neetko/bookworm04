@@ -119,6 +119,7 @@ function SearchTitlesPage() {
   const viewer = rootRoute.useLoaderData()
   const { titles, external } = Route.useLoaderData()
   const active = Boolean(search.q || search.title || search.author || search.genres)
+  const externalTitles = external.status === "ok" ? external.titles : []
 
   return (
     <div className={styles.page}>
@@ -133,13 +134,12 @@ function SearchTitlesPage() {
         {!viewer ? <p className={styles.notice}>Guests can browse local Bookworm titles. <Link to="/auth">Sign in</Link> to search external sources or ingest new titles.</p> : null}
         {external.status === "query-required" ? <p className={styles.notice}>Enter a title or author to search Google Books.</p> : null}
         {external.status === "unavailable" ? <p className={styles.notice}>Google Books is temporarily unavailable. Local results are still shown.</p> : null}
-        <div className={styles.results}>
+        {titles.length || externalTitles.length ? <div className={styles.results}>
           {titles.map((title) => <CatalogResult key={title.id} title={title} localId={title.id} genres={title.genres} />)}
-          {external.status === "ok" && external.titles.map((title) => <CatalogResult key={title.volumeId} title={title} localId={title.localTitleId}>
+          {externalTitles.map((title) => <CatalogResult key={title.volumeId} title={title} localId={title.localTitleId}>
             {title.localTitleId ? <span className={externalStyles.feedback}>In Bookworm</span> : <IngestDialog title={title} />}
           </CatalogResult>)}
-          {!titles.length && (external.status !== "ok" || !external.titles.length) && <p className={styles.empty}>{active ? "No titles matched this search." : "No titles to browse yet."}</p>}
-        </div>
+        </div> : <p className={`${styles.empty} ${styles.emptyResults}`}>{active ? "No titles matched this search." : "No titles to browse yet."}</p>}
       </main>
     </div>
   )
@@ -154,7 +154,7 @@ function CatalogResult({ title, localId, genres, children }: {
   const description = title.description?.replace(/<[^>]*>/g, " ").trim()
   return <article className={styles.result} data-local={Boolean(localId)}>
     {localId && <Link className={styles.resultLink} aria-label={`Open ${title.title}`} to="/titles/$id" params={{ id: localId }} preload="intent" />}
-    <div className={styles.cover}>{title.coverUrl ? <BookCover src={title.coverUrl} alt="" width="150" height="225" sizes="(max-width: 640px) 96px, 150px" loading="lazy" decoding="async" /> : <BookOpen size={42} aria-hidden="true" />}</div>
+    <div className={styles.cover}>{title.coverUrl ? <BookCover src={title.coverUrl} alt="" width="216" height="324" sizes="(min-width: 1280px) 216px, (min-width: 1120px) 17vw, (min-width: 896px) 22vw, (min-width: 640px) 28vw, 44vw" loading="lazy" decoding="async" /> : <BookOpen size={42} aria-hidden="true" />}</div>
     <div className={styles.resultBody}>
       <h2>{title.title}</h2>
       <p>by {title.author}</p>
