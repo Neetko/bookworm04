@@ -74,7 +74,9 @@
 .resultBody h2 { margin: 0 0 0.25rem; font: 600 clamp(1.05rem, 2vw, 1.25rem)/1.2 var(--font-display); letter-spacing: 0.055em; }
 .resultBody p { margin: 0 0 0.5rem; color: var(--muted-foreground); font-size: 0.875rem; }
 .resultBody p { letter-spacing: 0.11em; }
-.resultBody .resultYear { margin-top: -0.25rem; font-size: 0.8125rem; letter-spacing: 0.06em; opacity: 0.85; }
+/* Year and genre dots share one line; the dots sit to the right of the year and wrap under it on narrow covers. */
+.resultMeta { display: flex; align-items: center; flex-wrap: wrap; gap: 0.25rem 0.625rem; margin: -0.25rem 0 0.5rem; }
+.resultBody .resultYear { margin: 0; font-size: 0.8125rem; letter-spacing: 0.06em; opacity: 0.85; }
 .resultActions { display: flex; align-items: center; flex-wrap: wrap; gap: 0.625rem; margin-top: 0.75rem; }
 
 .back { display: inline-block; margin-top: 1.5rem; color: var(--muted-foreground); font: 400 0.875rem/1.4 var(--font-display); }

@@ -4,7 +4,8 @@ import { ensureTitleCover, googleCoverUrl } from "../../server/covers.server"
 import { safePublicImageUrl } from "../../server/images.server"
 import { createRequestSupabaseClient } from "../../server/supabase.server"
 import { GENRES, normalizeGenres, type CatalogSearch, type Genre } from "./catalog"
-import { earliestYear, firstPublishYearsByIsbn, lookupFirstPublishYear } from "./first-publish-year.server"
+import { earliestYear, firstPublishYearsByIsbn, lookupOpenLibraryWork, type OpenLibraryWork } from "./first-publish-year.server"
+import { classifyGenres } from "./genre-classifier"
 
 type GoogleVolume = {
   id?: unknown
@@ -15,6 +16,7 @@ type GoogleVolume = {
     publishedDate?: unknown
     imageLinks?: { thumbnail?: unknown; smallThumbnail?: unknown }
     industryIdentifiers?: unknown
+    categories?: unknown
   }
 }
 
@@ -150,7 +152,28 @@ async function fetchGoogleVolume(volumeId: string) {
   if (!payload || typeof payload !== "object") return null
   const title = toExternalTitle(payload)
   if (!title || title.volumeId !== volumeId) return null
-  return { ...title, bestCoverUrl: googleCoverUrl((payload as GoogleVolume).volumeInfo?.imageLinks) }
+  const info = (payload as GoogleVolume).volumeInfo
+  // Only the per-volume endpoint carries full BISAC paths ("Fiction / Thrillers / Crime");
+  // search results collapse them to "Fiction".
+  const categories = Array.isArray(info?.categories) ? info.categories.map((category) => cleanText(category, 200)).filter(Boolean).slice(0, 30) : []
+  return { ...title, categories, bestCoverUrl: googleCoverUrl(info?.imageLinks) }
+}
+
+type VerifiedVolume = NonNullable<Awaited<ReturnType<typeof fetchGoogleVolume>>>
+
+const suggestGenres = (volume: VerifiedVolume, work: OpenLibraryWork | null) =>
+  classifyGenres({ categories: volume.categories, description: volume.description, subjects: work?.subjects, lcc: work?.lcc, ddc: work?.ddc })
+
+/** Suggested genres for the ingest dialog, from the same Google + Open Library metadata ingest uses. */
+export async function handleExternalGenreSuggestion(request: Request) {
+  const noStore = { "Cache-Control": "private, no-store, max-age=0" }
+  const identity = await authenticatedProfile()
+  if (!identity) return Response.json({ error: "Sign in required" }, { status: 401, headers: noStore })
+  const volumeId = cleanText(new URL(request.url).searchParams.get("volumeId"), 200)
+  if (!volumeIdPattern.test(volumeId)) return Response.json({ error: "Invalid volume" }, { status: 400, headers: noStore })
+  const volume = await fetchGoogleVolume(volumeId)
+  if (!volume) return Response.json({ genres: [] }, { headers: noStore })
+  return Response.json({ genres: suggestGenres(volume, await lookupOpenLibraryWork(volume)) }, { headers: { "Cache-Control": "private, max-age=3600" } })
 }
 
 export async function handleExternalCatalogIngest(request: Request) {
@@ -176,6 +199,9 @@ export async function handleExternalCatalogIngest(request: Request) {
   if ((recentSubmissions ?? 0) >= MAX_INGESTS_PER_HOUR) return json({ error: "Submission limit reached. Try again later." }, 429)
   const volume = await fetchGoogleVolume(volumeId)
   if (!volume) return json({ error: "Could not verify that Google Books title" }, 502)
+  // One Open Library request gives both the work's first year and its genre evidence; it runs
+  // while the catalog lookups below are in flight. Failures resolve to null, never throw.
+  const workLookup = lookupOpenLibraryWork(volume)
 
   const { data: existingSource } = await admin.from("title_sources").select("title_id").eq("source", "google").eq("external_id", volumeId).maybeSingle()
   let titleId = existingSource?.title_id as string | undefined
@@ -185,7 +211,7 @@ export async function handleExternalCatalogIngest(request: Request) {
     titleId = duplicate?.id as string | undefined
   }
   if (!titleId) {
-    const firstYear = await lookupFirstPublishYear(volume)
+    const firstYear = (await workLookup)?.firstYear
     const { data, error } = await admin.from("titles").insert({ title: volume.title, author: volume.author, description: volume.description, cover_image_url: volume.coverUrl, published_year: earliestYear(volume.year, firstYear), isbn: volume.isbn }).select("id").single()
     if (error || !data?.id) return json({ error: "Could not create catalog title" }, 500)
     titleId = data.id
@@ -209,9 +235,16 @@ export async function handleExternalCatalogIngest(request: Request) {
     if (outcome.status === "failed") console.error("Cover pipeline failed for ingested title", titleId, outcome.error)
   }
 
+  // The title is public as soon as it is ingested, so it must be filterable and show genre
+  // dots right away. Seed the submitter's canonical genres onto a genre-less title only;
+  // moderator approval still replaces them, and approved genres are never overwritten here.
+  const { error: genreError } = await admin.from("titles").update({ genre: genres }).eq("id", titleId).or("genre.is.null,genre.eq.{}")
+  if (genreError) console.error("Could not seed genres for ingested title", titleId, genreError.message)
+
   const { data: existingSuggestion } = await identity.supabase.from("suggestions").select("id,status").eq("title_id", titleId).eq("suggested_by_profile_id", identity.profileId).eq("status", "pending").limit(1).maybeSingle()
   if (!existingSuggestion) {
-    const { error } = await identity.supabase.from("suggestions").insert({ title_id: titleId, suggested_by_profile_id: identity.profileId, suggested_genres: genres as Genre[] })
+    const algorithmGenres = suggestGenres(volume, await workLookup)
+    const { error } = await identity.supabase.from("suggestions").insert({ title_id: titleId, suggested_by_profile_id: identity.profileId, suggested_genres: genres as Genre[], algorithm_suggested_genres: algorithmGenres.length ? algorithmGenres : null })
     if (error) return json({ error: "Could not submit the title for review" }, 500)
   }
   return json({ titleId, pendingReview: true })

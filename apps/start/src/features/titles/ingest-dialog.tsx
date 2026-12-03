@@ -1,14 +1,15 @@
 import { Link } from "@tanstack/react-router"
-import { useEffect, useState, type FormEvent } from "react"
+import { useEffect, useRef, useState, type FormEvent } from "react"
 import { Dialog } from "../../components/dialog"
 import ui from "../../components/bookworm-ui.module.css"
-import type { Genre } from "./catalog"
+import { isGenre, type Genre } from "./catalog"
 import type { ExternalCatalogTitle } from "./external.server"
 import { GenreOptions } from "./genre-options"
 import styles from "./external-catalog.module.css"
 
 type Candidate = { id: string; title: string; author: string }
 type Review = { status: "loading" | "error" } | { status: "ready"; candidates: Candidate[] }
+type Suggested = { status: "loading" | "none" } | { status: "ready"; genres: Genre[] }
 
 export function IngestDialog({ title }: { title: ExternalCatalogTitle }) {
   const [open, setOpen] = useState(false)
@@ -19,6 +20,24 @@ export function IngestDialog({ title }: { title: ExternalCatalogTitle }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
   const [submitted, setSubmitted] = useState(false)
+  const [suggested, setSuggested] = useState<Suggested>({ status: "loading" })
+  // Suggestions only pre-tick the boxes; once the user changes a genre, their choice stands.
+  const touched = useRef(false)
+
+  useEffect(() => {
+    if (!open) return
+    const controller = new AbortController()
+    void fetch(`/api/titles/external?${new URLSearchParams({ volumeId: title.volumeId })}`, { signal: controller.signal }).then(async (response) => {
+      const body = response.ok ? await response.json() as { genres?: unknown } : null
+      const genres = Array.isArray(body?.genres) ? body.genres.filter(isGenre) : []
+      if (controller.signal.aborted) return
+      setSuggested(genres.length ? { status: "ready", genres } : { status: "none" })
+      if (genres.length && !touched.current) setGenres(genres)
+    }).catch(() => {
+      if (!controller.signal.aborted) setSuggested({ status: "none" })
+    })
+    return () => controller.abort()
+  }, [open, title.volumeId])
 
   useEffect(() => {
     if (!open || step !== 2) return
@@ -37,8 +56,15 @@ export function IngestDialog({ title }: { title: ExternalCatalogTitle }) {
   function show() {
     setStep(1)
     setGenres([])
+    setSuggested({ status: "loading" })
+    touched.current = false
     setError("")
     setOpen(true)
+  }
+
+  function toggleGenre(genre: Genre) {
+    touched.current = true
+    setGenres((current) => current.includes(genre) ? current.filter((value) => value !== genre) : [...current, genre])
   }
 
   function next(event: FormEvent<HTMLFormElement>) {
@@ -84,7 +110,8 @@ export function IngestDialog({ title }: { title: ExternalCatalogTitle }) {
       </ol>
       {step === 1 ? <form className={ui.form} onSubmit={next}>
         <p className={styles.note}>Choose at least one genre for this title.</p>
-        <GenreOptions name="genres" legend="Choose genres" selected={genres} onToggle={(genre) => setGenres((current) => current.includes(genre) ? current.filter((value) => value !== genre) : [...current, genre])} />
+        <p className={styles.note} role="status">{suggested.status === "loading" ? "Looking up suggested genres…" : suggested.status === "ready" ? `Suggested from Google Books and Open Library: ${suggested.genres.join(", ")}. Adjust if needed.` : ""}</p>
+        <GenreOptions name="genres" legend="Choose genres" selected={genres} onToggle={toggleGenre} />
         <div className={ui.footer}>
           <button className={`${ui.button} ${ui.outline}`} type="button" onClick={() => setOpen(false)}>Cancel</button>
           <button className={ui.button} type="submit" disabled={!genres.length}>Continue to duplicate review</button>

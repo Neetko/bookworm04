@@ -159,8 +159,10 @@ function CatalogResult({ title, localId, genres, children }: {
     <div className={styles.resultBody}>
       <h2>{title.title}</h2>
       <p>by {title.author}</p>
-      {title.year ? <p className={styles.resultYear}>{title.year}</p> : null}
-      {genres && <GenreDots genres={genres} />}
+      {title.year || genres?.length ? <div className={styles.resultMeta}>
+        {title.year ? <p className={styles.resultYear}>{title.year}</p> : null}
+        {genres && <GenreDots genres={genres} />}
+      </div> : null}
       {children && <div className={styles.resultActions}>{children}</div>}
     </div>
   </article>

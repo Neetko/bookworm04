@@ -49,6 +49,7 @@ function SuggestionCard({ item, onDone }: { item: Suggestion; onDone: () => Prom
     <button className={`${ui.button} ${ui.outline}`} type="button" onClick={() => { setFeedback(""); setGenres(initial); setOpen(true) }}>Review suggestion</button>
     <Dialog open={open} onDismiss={() => setOpen(false)} title="Review title suggestion" description={`${item.title ?? "Untitled"} — ${item.author ?? "Unknown author"}`} pending={busy} wide>
       <Link to="/titles/$id" params={{ id: item.titleId }} target="_blank" rel="noopener">Open title</Link>
+      <p className={styles.muted}>Submitted: {item.suggestedGenres.join(", ") || "none"} · Auto-suggested: {item.algorithmGenres.join(", ") || "no clear match"}</p>
       <GenreOptions name="genres" legend="Approved genres" selected={genres} disabled={busy} onToggle={(genre) => setGenres((current) => current.includes(genre) ? current.filter((value) => value !== genre) : [...current, genre])} />
       {feedback && <p className={ui.error} role="alert">{feedback}</p>}
       <div className={ui.footer}>
